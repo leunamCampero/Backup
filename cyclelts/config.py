@@ -18,6 +18,7 @@ Folder layout::
         ga_vs_mlcc/                 MLCC vs genetic algorithm (step 4)
         mlcc_lookup/                budget -> network -> bike share table (step 5)
         order_of_magnitude/         comparison with a first-order model (step 6)
+        lookup_tables_for_backcasting/  budget -> share tables of all models (step 6b)
         backcasting/                2026-2050 investment plans (step 7)
 """
 from __future__ import annotations
@@ -46,6 +47,7 @@ GA_VS_MLCC_DIR = RESULTS_DIR / "ga_vs_mlcc"
 LOOKUP_DIR = RESULTS_DIR / "mlcc_lookup"
 ORDER_OF_MAGNITUDE_DIR = RESULTS_DIR / "order_of_magnitude"
 BACKCASTING_DIR = RESULTS_DIR / "backcasting"
+BACKCASTING_LOOKUP_DIR = RESULTS_DIR / "lookup_tables_for_backcasting"
 
 # Name of the run folder used for every result in the repository.
 # A new name = a completely fresh download (see notebooks/01_build_lts_networks.ipynb).

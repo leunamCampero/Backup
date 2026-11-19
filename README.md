@@ -35,6 +35,7 @@ investments in **Grenoble** up to 2050.
 | 4 | [`04_mlcc_vs_genetic_algorithm`](notebooks/04_mlcc_vs_genetic_algorithm.ipynb) | With a given budget, which streets to upgrade? Greedy heuristic vs genetic algorithm | 13 min |
 | 5 | [`05_mlcc_lookup_table`](notebooks/05_mlcc_lookup_table.ipynb) | For every budget from 0 to 39 M€: what network, what predicted share? | 40 s (5 min to rebuild) |
 | 6 | [`06_order_of_magnitude_vs_first_order_model`](notebooks/06_order_of_magnitude_vs_first_order_model.ipynb) | Is the predicted effect of the same order of magnitude as a classic "km of lanes" model? | 10 s (5 min first time) |
+| 6b | [`06b_lookup_tables_for_backcasting`](notebooks/06b_lookup_tables_for_backcasting.ipynb) | Beginner-friendly: calibrate the "km of lanes" model (k, ρ, α) step by step and save one budget → share table for every model, ready for a backcasting model | 10 s |
 | 7a | [`07a_backcasting_2050_target_35pct`](notebooks/07a_backcasting_2050_target_35pct.ipynb) | Cheapest yearly plan to reach a 35 % bike share in 2050 | seconds |
 | 7b | [`07b_backcasting_2050_co2_target`](notebooks/07b_backcasting_2050_co2_target.ipynb) | Cheapest yearly plan to cut cumulative car CO₂ by 10 % over 2027–2050 | 1 min |
 

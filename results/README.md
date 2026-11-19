@@ -9,6 +9,7 @@ Every file here is written by one notebook; re-running the notebook overwrites i
 | `ga_vs_mlcc/` | 04 | `comparison.csv` (baseline / MLCC / GA), `ga_history.csv`, `mlcc_selected_edges.csv`, `ga_selected_edges.csv`, `mlcc_upgrades.csv` (order of the MLCC upgrades) |
 | `mlcc_lookup/` | 05 | `grenoble_mlcc_lookup_1000.csv` (1000 budgets → network metrics), `grenoble_lookup_with_mode_share.csv` (+ predicted share), `budget_vs_*.csv`, `mlcc_response_magnitudes.csv` (gain per M€), `surrogate_*.csv` (smooth curves) |
 | `order_of_magnitude/` | 06 | `order_of_magnitude_summary.csv` (budget and km for +2.5 / +5 / +10 points, both models), `harmonised_alpha_comparison.csv`, `k_*.csv` (calibrations of the first-order model), `mlcc_upgrade_log.csv` |
+| `lookup_tables_for_backcasting/` | 06b | `budget_to_share_all_models.csv` (cumulative budget in M€ → predicted share in %, one column per model: LTS/MLCC, harmonised, first-order), `model_parameters.csv` (k, P∞, α, cost of each column) |
 | `backcasting/target_35pct/` | 07a | yearly plans and scenarios to reach 35 % in 2050 |
 | `backcasting/co2_target/` | 07b | feasibility and cost per scenario, least-cost plan, cost vs CO₂ target |
 

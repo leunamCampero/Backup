@@ -1,0 +1,10 @@
+column,family,P_inf,alpha,P0,source,k_per_km,k_per_m,cost_eur_per_m
+lts_mlcc,LTS/MLCC,0.5,0.5281071957474474,0.22820221576924854,notebook 05 lookup (logit of notebook 03 + MLCC plan),,,
+lts_mlcc_harmonised_alpha_0.17,LTS/MLCC harmonised,,0.17399657639878696,0.22820221576924854,lts_mlcc gain x alpha/alpha_LTS (alpha_LTS = 0.528),,,
+lts_mlcc_harmonised_alpha_0.21,LTS/MLCC harmonised,,0.21,0.22820221576924854,lts_mlcc gain x alpha/alpha_LTS (alpha_LTS = 0.528),,,
+lts_mlcc_harmonised_alpha_0.25,LTS/MLCC harmonised,,0.25,0.22820221576924854,lts_mlcc gain x alpha/alpha_LTS (alpha_LTS = 0.528),,,
+first_order_rho_rule_11pct,first-order,0.5,0.17399657639878696,0.22820221576924854,"rho rule, method rho_rule_11pct (step 4)",0.0020439923894465853,2.0439923894465855e-06,400.0
+first_order_generalised_rho,first-order,0.5,0.17399657639878696,0.22820221576924854,"rho rule, method generalised_rho (step 4)",0.0024362248189335333,2.4362248189335333e-06,400.0
+first_order_direct_2017_2022,first-order,0.5,0.17399657639878696,0.22820221576924854,"rho rule, method direct_2017_2022 (step 4)",0.002537273144676648,2.537273144676648e-06,400.0
+first_order_intermediate,first-order,0.35,0.21,0.22820221576924854,"colleagues' intermediate scenario, calibrated on Grenoble 2017-2022 (step 5)",0.005642636261959569,5.642636261959569e-06,400.0
+first_order_optimistic,first-order,0.5,0.25,0.22820221576924854,"colleagues' optimistic scenario, calibrated on Grenoble 2017-2022 (step 5)",0.003672650141688799,3.672650141688799e-06,350.0
