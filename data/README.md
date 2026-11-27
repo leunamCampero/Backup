@@ -6,6 +6,8 @@
 | `insee_modal_shares/` | yes | Commuting mode shares 2006–2022 per city, produced by notebook 02. Columns: `Year, CODGEO, Commune, Pas de déplacement, Marche, Deux-roues total, Vélo, Deux-roues motorisé, Voiture, TC` (percent of employed residents). |
 | `insee_nav2a_extract/NAV2A_<year>.csv` | yes (0.2 MB) | The complete rows of the 12 communes from each raw INSEE table below (all columns unchanged). Notebook 02 rebuilds `insee_modal_shares/` from it **byte-for-byte**. Made with `cyclelts.insee.write_extract`. |
 | `osm_snapshots/<city>.tar.xz` | yes (21 MB, 0.7–5 MB per city) | The raw OpenStreetMap (Overpass) answers used to build the published networks: `<date>/bike.json` for 31 Dec 2017–2022 and `current/bike.json` + `current/drive.json` downloaded on 21 Oct 2026. Notebook 01 unpacks and uses them automatically for the published run, so every city is rebuilt offline and identically. © OpenStreetMap contributors, ODbL. |
+| `emc2_all_purposes/` | yes (0.4 MB) | **All-purpose** bike shares (share of all trips, residents 5+) of 37 French city centres from the Cerema EMC² household surveys 2015–2024, + the INSEE rows of those 37 communes. Used by notebooks 02b and 06c. See its [README](emc2_all_purposes/README.md). |
+| `amenagements_cyclables/` | yes | Optional manual input: km of pistes / bandes read on amenagements-cyclables.fr, compared with our count in notebook 06c. See its [README](amenagements_cyclables/README.md). |
 | `insee_raw/NAV2A_<year>/` | **no** (~600 MB) | Full national INSEE tables. Optional: only needed to check the extract or to add another commune. |
 
 ## The 11 cities

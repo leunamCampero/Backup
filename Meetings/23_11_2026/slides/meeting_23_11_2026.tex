@@ -1,0 +1,687 @@
+% =====================================================================================================
+%  Meeting 23/11/2026 -- a fair comparison of the two bike-share models
+%  Figures:  ../figures/*.pdf     numbers: values.tex, table_emc2.tex
+%  All three are written by ../notebook/make_figures.ipynb: run it, then compile this file with
+%  latexmk -pdf meeting_23_11_2026.tex   (or pdflatex twice)
+% =====================================================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{../figures/}}
+\input{values.tex}
+
+% ---- colours (same as the figures) ------------------------------------------------------------------
+\definecolor{ours}{HTML}{2A78D6}
+\definecolor{fo}{HTML}{EB6834}
+\definecolor{emc}{HTML}{1BAF7A}
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{soft}{HTML}{EEF4FC}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=ours}
+\setbeamercolor{block title}{bg=ours,fg=white}
+\setbeamercolor{block body}{bg=soft}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{\hfill\textcolor{ink2}{\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1em}\vspace{0.6em}}
+
+\tikzset{
+  box/.style={draw=#1, line width=1pt, rounded corners=4pt, fill=white, text width=2.85cm, minimum height=2.3cm,
+              align=left, font=\small},
+  num/.style={circle, fill=#1, text=white, font=\bfseries, minimum size=0.65cm},
+  arr/.style={-{Stealth[length=3mm]}, line width=1pt, ink2},
+  src/.style={draw=#1, line width=1pt, rounded corners=4pt, fill=white, text width=4.05cm, minimum height=4.6cm,
+              align=left, font=\small, anchor=north},
+  step/.style={draw=#1, line width=1pt, rounded corners=4pt, fill=white, text width=2.7cm, minimum height=2.9cm,
+              align=center, font=\small}}
+\usetikzlibrary{calc}
+
+\newcommand{\MEUR}{\,M\euro}
+\newcommand{\pp}{\,pp}
+\newcommand{\Ours}[1]{\textcolor{ours}{\textbf{#1}}}
+\newcommand{\Fo}[1]{\textcolor{fo}{\textbf{#1}}}
+\newcommand{\Emc}[1]{\textcolor{emc}{\textbf{#1}}}
+
+\title{A fair comparison of the two bike-share models}
+\subtitle{Commuting vs all trips, and km of cycle lanes counted like the official statistics}
+\author{Meeting of 23 November 2026}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{No recomputation: the new data readjusted four values}
+  \centering
+  \renewcommand{\arraystretch}{1.4}\small
+  \begin{tabular}{@{}c@{\hspace{0.5em}}lcc@{}}
+    \toprule
+    & & \textbf{before} & \textbf{now} \\
+    \midrule
+    \textcolor{emc}{\textbf{1}} & Bike share, Grenoble 2026 {\footnotesize(our model)}
+        & \StartCommute\,\% of \emph{commuters} & \Ours{\StartAll\,\% of all trips} \\
+    \textcolor{fo}{\textbf{2}} & Km of pistes + bandes, Grenoble 2022
+        & \GreAxisTwentyTwo\ km {\footnotesize(per street)} & \textbf{\GreSideTwentyTwo\ km} {\footnotesize(per side)} \\
+    \textcolor{fo}{\textbf{3}} & $k_{Gre}$ of their model {\footnotesize($10^{-3}$/km)}
+        & \KOldStrictE\,--\,\KOldDirectE & \Fo{\KNewGenE\,--\,\KNewDirectE} \\
+    \textcolor{ours}{\textbf{4}} & Part of the growth credited to the lanes, $\alpha$
+        & ours \AlphaLts, theirs \AlphaCol & \textbf{same $\alpha$ = 0.21} \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.8em}
+  \begin{block}{Unchanged}
+    The LTS network metrics, the calibration of our model on the 11 cities (INSEE 2017--2022) and the MLCC investment
+    plans (which streets, in which order). Only the \textbf{output} is converted and the \textbf{inputs} of their model are
+    corrected.
+  \end{block}
+  \vspace{0.4em}
+  \textbf{Result:} +2.5 points of all trips cost \Ours{\BudOursTwo\MEUR} (ours). At the same $\alpha$ (0.17 / 0.21 / 0.25): ours \BudHarmSeventeenTwo\ / \BudHarmTwentyOneTwo\ / \BudHarmTwentyFiveTwo\MEUR, first order \Fo{\BudFoSeventeenTwo\ / \BudFoTwentyOneTwo\ / \BudFoTwentyFiveTwo\MEUR}.
+\end{frame}
+
+% =====================================================================================================
+\section{1. Bike share of all trips}
+\begin{frame}{\textcolor{emc}{1} \textbullet{} The new data, Grenoble 2020: three bike shares}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{fig02_grenoble_three_measures}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{What we read for Grenoble}
+        \renewcommand{\arraystretch}{1.15}
+        \begin{tabular}{@{}l@{\hspace{0.8em}}r@{}}
+          \multicolumn{2}{@{}l}{\footnotesize \textbf{EMC\textsuperscript{2} atlas} (Cerema), survey 2020:} \\
+          people interviewed & \GreResp \\
+          trips described & \GreTripsDescr \\
+          \Emc{bike share of trips} & \Emc{\GreTripsTwenty\,\%} \\
+          bike share of km & \GreKmTwenty\,\% \\[3pt]
+          \multicolumn{2}{@{}l}{\footnotesize \textbf{INSEE census}, same commune, 2020:} \\
+          bike share of commuters & \GreCommuteTwenty\,\% \\
+        \end{tabular}
+      \end{block}
+      \vspace{0.3em}
+      $\Rightarrow$ in Grenoble, all trips $\approx$ \textbf{\GreRatio\ $\times$ commuting}.\\[3pt]
+      \small We use \Emc{trips}: it is the share the colleagues' model uses.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\textcolor{emc}{1} \textbullet{} Where does ``all trips $\approx$ \ConvA\ $\times$ commuting'' come from?}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{fig03_conversion_cross_section}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \small
+      \begin{itemize}
+        \setlength\itemsep{0.3em}
+        \item One dot = \textbf{one French city}: EMC\textsuperscript{2} survey vs INSEE commuting, same commune, same year.
+        \item Line fitted on \textbf{\NFit\ cities}: \Ours{our \NOurEmc} (Paris has no EMC\textsuperscript{2}) +
+              \NOtherFit\ other French cities.
+        \item \ConvA\ = slope of the line: a \textbf{national average}, not Grenoble's value.
+        \item \textbf{Grenoble uses its own point}: $A_{Gre} = \GreA$ ($\approx \GreTripsTwenty / \GreCommuteTwenty$).
+        \item \ConvA\ is used only for Paris (no survey).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\textcolor{emc}{1} \textbullet{} Each of our cities has its own factor}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \resizebox{\linewidth}{!}{\input{table_emc2.tex}}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \begin{itemize}
+        \item Source: Cerema atlas \emph{``EMC\textsuperscript{2} 2015--2024''}, class \emph{``Grand centre urbain
+              ville centre''} = the central commune (the one our networks cover).
+        \item \NSurveys\ surveys in France; 10 of our 11 cities.
+        \item The atlas has \textbf{one survey per city}, so a cross-section (not a time series).
+        \item INSEE of the same commune and same year (2022 for 2023--24 surveys).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{\textcolor{emc}{1} \textbullet{} The conversion, worked out for Grenoble 2026}
+  \centering
+  \begin{tikzpicture}
+    \node[step=ours] (a) {\textbf{Our model}\\[3pt] 2026 network,\\ commuting by\\ two-wheelers\\[4pt]
+                          \Large \textbf{\StartCommute\,\%}};
+    \node[step=ink2, right=0.5cm of a] (b) {\textbf{Bicycle part}\\[3pt] of two-wheelers,\\ Grenoble, INSEE:\\
+                          $v = \GreVthree$\\[4pt] \Large \textbf{\StartBikeCommute\,\%}};
+    \node[step=emc, right=0.5cm of b] (c) {\textbf{Grenoble's line}\\[3pt] through its survey point:\\[2pt]
+                          $A = \dfrac{\GreTripsTwenty}{\GreCommuteTwenty^{\,b}}$\\[4pt] \Large \textbf{\GreAthree}};
+    \node[step=ours, right=0.5cm of c] (d) {\textbf{All trips}\\[3pt] $P = A \cdot p^{\,b}$\\[2pt]
+                          $= \GreAthree \times \StartBikeCommute^{\,b}$\\[4pt] \Large \Ours{\StartAll\,\%}};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+  \end{tikzpicture}
+
+  \vspace{1em}
+  \begin{itemize}
+    \item $b = \ConvBthree$ is common to all cities (fit on \NFit\ surveys); $A$ is Grenoble's own.
+    \item The same three steps are applied to every year and every budget: each predicted gain is
+          multiplied by $\approx 0.6$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{\textcolor{emc}{1} \textbullet{} Readjust, do not recompute: our model on all trips}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{fig05_readjust_vs_refit}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{lcc}
+        \toprule
+        & \Ours{A: convert} & B: refit \\
+        \midrule
+        error on unseen years (pp) & \CvA & \CvB \\
+        Grenoble 2026 (\%) & \StartAll & \StartRefit \\
+        ceiling (\% of trips) & \CeilA & 50 \\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.6em}
+      \begin{itemize}
+        \item Same quality on 2017--2022 and same 2026 start.
+        \item They differ only above $\sim$5\MEUR, because of the ceiling.
+        \item The MLCC plans (which streets, in which order) \textbf{do not change}.
+      \end{itemize}
+      $\Rightarrow$ \textbf{convert the predictions} (A); B is an upper bound.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\section{2. Km of pistes + bandes}
+\begin{frame}{\textcolor{fo}{2} \textbullet{} How to count km of cycle lanes: three 1-km streets}
+  \centering
+  \vspace{-0.3em}
+  \resizebox{\linewidth}{!}{%
+  \begin{tikzpicture}[road/.style={fill=gray!22}, lane/.style={ours, line width=2.4pt},
+                      lab/.style={text width=3.9cm, align=left, font=\small, anchor=north}]
+    % (a) a bande on both sides
+    \fill[road] (0,0) rectangle (3.6,1.0);
+    \draw[white, dashed, line width=0.8pt] (0,0.5) -- (3.6,0.5);
+    \draw[lane] (0,0.1) -- (3.6,0.1); \draw[lane] (0,0.9) -- (3.6,0.9);
+    \node[font=\small\bfseries, anchor=south] at (1.8,1.15) {(a) a lane on both sides};
+    \node[lab] at (1.8,-0.2) {\texttt{\footnotesize cycleway:both=lane}\\[3pt]
+          per street: 1\,km\\ \textbf{per side: 2\,km} \textcolor{emc}{\checkmark}};
+    % (b) a piste on one side
+    \begin{scope}[xshift=4.6cm]
+      \fill[road] (0,0) rectangle (3.6,1.0);
+      \draw[white, dashed, line width=0.8pt] (0,0.5) -- (3.6,0.5);
+      \fill[ours!35] (0,-0.32) rectangle (3.6,-0.08); \draw[lane] (0,-0.2) -- (3.6,-0.2);
+      \node[font=\small\bfseries, anchor=south] at (1.8,1.15) {(b) a track on one side};
+      \node[lab] at (1.8,-0.5) {\texttt{\footnotesize cycleway:right=track}\\[3pt]
+            per street: 1\,km\\ \textbf{per side: 1\,km} \textcolor{emc}{\checkmark}};
+    \end{scope}
+    % (c) the track is drawn as its own line, the street says "separate"
+    \begin{scope}[xshift=9.2cm]
+      \fill[road] (0,0) rectangle (3.6,1.0);
+      \draw[white, dashed, line width=0.8pt] (0,0.5) -- (3.6,0.5);
+      \draw[lane] (0,-0.35) -- (3.6,-0.35);
+      \node[font=\scriptsize, fill=white, inner sep=1pt] at (1.8,0.5) {\texttt{cycleway=separate}};
+      \node[font=\small\bfseries, anchor=south] at (1.8,1.15) {(c) the track is its own line};
+      \node[lab] at (1.8,-0.5) {\texttt{\footnotesize highway=cycleway}\\[3pt]
+            old count: street + track = \textcolor{fo}{\textbf{2\,km}} \texttimes\\ \textbf{per side: 1\,km}
+            \textcolor{emc}{\checkmark}};
+    \end{scope}
+  \end{tikzpicture}}
+
+  \vspace{0.6em}
+  \begin{itemize}
+    \item Official statistics count \textbf{each facility} (Paris open data, amenagements-cyclables.fr)
+          $\Rightarrow$ we now count \textbf{per side}, from the OSM tags.
+    \item Grenoble per side: \GreSideSeventeen\ $\rightarrow$ \GreSideTwentyTwo\ km (2017--2022). Check on Paris: \ParisSideEighteen\ vs 386\,km (2018), \ParisSideTwentyThree\ vs 516\,km (2023), i.e.\ 10--13\,\% below the official values.
+    \item amenagements-cyclables.fr: no values could be downloaded yet (see backup).
+  \end{itemize}
+\end{frame}
+
+% =====================================================================================================
+\section{3. Their k for Grenoble}
+\begin{frame}{\textcolor{fo}{3} \textbullet{} Recomputing $k_{Gre}$, the efficiency of 1 km of lane in Grenoble}
+  \centering
+  {\small Their model: \; $P(u) = P_0 + (P^\infty - P_0)\,\bigl(1 - e^{-k\,u}\bigr)$, \; $u$ = new km of lanes,
+  \; $P^\infty = 50\,\%$}
+  \vspace{0.2em}
+
+  \begin{columns}[t]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{From Paris (``$\rho$ rule'')}
+        Same share $\Rightarrow$ same $k \times$ km:
+        \[ k_{Gre} = k_{Paris}\,\frac{L_{Paris}}{L_{Gre}} = \KParisE \times \frac{516}{\StrictKm} = \mathbf{\KNewStrictE} \]
+        \footnotesize Paris: 11\,\% of trips with 516\,km (2023). Grenoble reached 11\,\% of trips in
+        \StrictYear\ with \StrictKm\,km per side.\\
+        Before: 11\,\% of \emph{commuters} ($\approx$2010, extrapolated), km per street: \KOldStrictE.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{From Grenoble's own growth (direct)}
+        2017 $\rightarrow$ 2022: \GreAllSeventeen\ $\rightarrow$ \GreAllTwentyTwo\,\% of trips with
+        +\GreSideGain\,km; the lanes explain $\alpha = \AlphaColThree$ of it:
+        \[ k_{Gre} = \frac{-\ln\!\bigl(1 - \AlphaColThree \cdot \frac{\ObsGain}{50 - \GreAllSeventeen}\bigr)}{\GreSideGain\text{ km}}
+           = \mathbf{\KNewDirectE} \]
+        \footnotesize Before (commuters, km per street): \KOldDirectE.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.2em}
+  {\small All in $10^{-3}$ per km. $k_{Gre}$ is \textbf{about halved}: Grenoble's share is lower (all trips, not
+  commuters) and its km higher (counted per side).}
+\end{frame}
+
+% =====================================================================================================
+\section{4. The part credited to the lanes}
+\begin{frame}{\textcolor{ours}{4} \textbullet{} $\alpha$: which part of the growth is due to the lanes?}
+  \begin{columns}[t]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Their model (from $k_{Paris}$)}
+        Paris 2018 $\rightarrow$ 2023: 3 $\rightarrow$ 11\,\% of trips with +130\,km of lanes.\\[3pt]
+        With $k_{Paris}$, the lanes explain only $\alpha = \Fo{\AlphaColThree}$ of the 8 points\\[2pt]
+        \footnotesize (e-bikes, Covid, parking, \ldots\ do the rest)
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Our model (Grenoble 2017 $\rightarrow$ 2022)}
+        observed: \GreAllSeventeen\ $\rightarrow$ \GreAllTwentyTwo\,\% (+\ObsGain\ points)\\
+        our model, network only: \ModelSeventeen\ $\rightarrow$ \ModelTwentyTwo\,\% (+\ModelGain)\\[4pt]
+        $\alpha_{LTS} = \ModelGain / \ObsGain = \Ours{\AlphaLts}$
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.2em}
+  \begin{block}{Readjusting our model to the same $\alpha$}
+    \[ P_\alpha(B) = P_0 + \frac{\alpha}{\alpha_{LTS}}\bigl(P(B) - P_0\bigr), \qquad
+       \alpha = 0.21 \;\Rightarrow\; \text{every predicted gain} \times \AlphaScale \]
+    \small $B$: budget, $P_0 = \StartAll\,\%$ (2026 network). Only the size of the gains changes, not the plan.
+  \end{block}
+\end{frame}
+
+% =====================================================================================================
+\section{Results}
+\begin{frame}{Result \textbullet{} First order and ours, at the same $\alpha$}
+  \begin{columns}[c]
+    \begin{column}{0.63\textwidth}
+      \includegraphics[width=\linewidth]{fig11_one_rho_vs_our_five_curves}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      \small
+      \begin{itemize}
+        \setlength\itemsep{0.35em}
+        \item \Fo{First order} (generalised $\rho$, OSM km) for $\alpha = 0.17,\ 0.21,\ 0.25$ (light to dark):
+              $\alpha$ changes $k_{Paris}$, the $\rho$ rule carries it to Grenoble:
+              $k_{Gre} = \KFoSeventeen,\ \KFoTwentyOne,\ \KFoTwentyFive \times 10^{-3}$/km.
+        \item \Ours{Ours} with the same three $\alpha$ (dashed), and in full: converted (solid), refitted (dash-dot,
+              leaves the chart).
+        \item Same start (\StartAll\,\%), same 400\,\euro/m, $P^\infty = 50\,\%$. Dotted: start + 2.5 points.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Result \textbullet{} First order and ours, at the same $\alpha$: the budgets}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\linewidth]{fig12_budget_2p5_one_rho_vs_ours}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \centering
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{llccc}
+        \toprule
+        & M\euro\ for & +1\pp & +2.5\pp & +5\pp \\
+        \midrule
+        & \Ours{ours, converted} & \BudOursOne & \BudOursTwo & \BudOursFive \\
+        & ours, refitted         & \BudRefitOne & \BudRefitTwo & \BudRefitFive \\
+        \midrule
+        $\alpha = 0.17$ & \Fo{first order} & \BudFoSeventeenOne & \BudFoSeventeenTwo & \BudFoSeventeenFive \\
+                        & \Ours{ours}      & \BudHarmSeventeenOne & \BudHarmSeventeenTwo & \BudHarmSeventeenFive \\
+        $\alpha = 0.21$ & \Fo{first order} & \BudFoTwentyOneOne & \BudFoTwentyOneTwo & \BudFoTwentyOneFive \\
+                        & \Ours{ours}      & \BudHarmTwentyOneOne & \BudHarmTwentyOneTwo & \BudHarmTwentyOneFive \\
+        $\alpha = 0.25$ & \Fo{first order} & \BudFoTwentyFiveOne & \BudFoTwentyFiveTwo & \BudFoTwentyFiveFive \\
+                        & \Ours{ours}      & \BudHarmTwentyFiveOne & \BudHarmTwentyFiveTwo & \BudHarmTwentyFiveFive \\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.6em}
+      \raggedright\small
+      \begin{itemize}
+        \item Same $\alpha$: the first order needs \textbf{\RatioAlphaSeventeen, \RatioAlphaTwentyOne\ and
+              \RatioAlphaTwentyFive\ times} our budget for +2.5 points: same order of magnitude.
+        \item The refit is cheapest: its ceiling is 50\,\% of trips (an upper bound).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Take-home messages}
+  \begin{enumerate}
+    \setlength\itemsep{0.7em}
+    \item \textbf{No recomputation.} Our model and its investment plans are unchanged; its predictions are
+          converted to all trips (as accurate as a refit: \CvA\ vs \CvB\pp).
+    \item \textbf{All trips $\approx$ \ConvA\ $\times$ commuting} on average over \NFit\ French cities; Grenoble uses
+          its own factor (\GreA): 2026 = \Ours{\StartAll\,\% of all trips}.
+    \item \textbf{Km per side}, like official data (Paris within 10--13\,\%) $\Rightarrow$ $k_{Gre}$ is about halved
+          (\KNewGenE--\KNewDirectE\ $\times 10^{-3}$/km).
+    \item \textbf{+2.5 points of all trips}: \Ours{\BudOursTwo\MEUR} with our full model.
+    \item \textbf{The remaining gap is $\alpha$}: ours credits \AlphaLts\ of the growth to the network, theirs \AlphaCol--0.25. At the same $\alpha$ (0.17 / 0.21 / 0.25) the first order needs \RatioAlphaSeventeen\ / \RatioAlphaTwentyOne\ / \RatioAlphaTwentyFive\ times our budget.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{For discussion}
+  \begin{enumerate}
+    \setlength\itemsep{0.8em}
+    \item \textbf{Paris 11\,\%.} The colleagues' Paris share (11\,\% of trips in 2023, GPS-trace study) is about
+          \textbf{twice} what our conversion gives for Paris (\ParisCommute\,\% of commuters $\rightarrow$
+          \ParisAllConv\,\% of trips). Is the GPS study comparable with EMC\textsuperscript{2}? $k^{Paris}$ depends on it.
+    \item \textbf{Which $\alpha$ for our model?} Keep \AlphaLts\ (fitted), or impose the colleagues' 0.17--0.25
+          (``lane part only'')? It changes the budgets by a factor $\sim$8.
+    \item \textbf{Ceiling.} 50\,\% of commuters ($\approx$\CeilA\,\% of trips) or 50\,\% of trips? It matters only above $\sim$5\MEUR.
+    \item \textbf{Official km.} Fill the amenagements-cyclables.fr values for Grenoble (and other cities) to
+          validate the per-side count beyond Paris.
+    \item Which lookup table should the backcasting use? (all in \texttt{results/fair\_comparison\_all\_purposes/})
+  \end{enumerate}
+\end{frame}
+
+% =====================================================================================================
+\appendix
+\begin{frame}{Backup \textbullet{} Where the numbers come from: three sources, three questions}
+  \centering
+  \begin{tikzpicture}
+    \node[src=ink2] (i) at (0,0) {\textbf{INSEE census}\\ {\footnotesize (tables NAV2A)}\\[4pt]
+        \emph{``How do workers go to work?''}\\[4pt]
+        $\rightarrow$ \textbf{commuting} bike share $p$\\
+        every commune, every year 2017--2022\\[4pt]
+        \textcolor{ours}{\textbf{used to calibrate our model}}};
+    \node[src=emc] (e) at (4.6,0) {\textbf{Cerema EMC\textsuperscript{2} atlas}\\ {\footnotesize emc2.cerema.fr/atlas}\\[4pt]
+        \emph{``How do residents make all their trips?''}\\[4pt]
+        $\rightarrow$ bike share of \textbf{all trips} $P$\\
+        one survey per city (2015--2024), \NSurveys\ cities\\[4pt]
+        \textcolor{emc}{\textbf{used to convert $p \rightarrow P$}} (step 1)};
+    \node[src=fo] (o) at (9.2,0) {\textbf{OpenStreetMap}\\ {\footnotesize + check: amenagements-cyclables.fr}\\[4pt]
+        \emph{``What cycling network exists?''}\\[4pt]
+        $\rightarrow$ low-stress network (\Ours{our model})\\
+        $\rightarrow$ km of pistes + bandes (\Fo{their model})\\[4pt]
+        \textcolor{fo}{\textbf{same km for both}} (step 3)};
+  \end{tikzpicture}
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} How we took the numbers from the atlas}
+  \centering
+  \begin{tikzpicture}
+    \node[step=ink2] (a) {\textbf{1. Open}\\[3pt] \footnotesize emc2.cerema.fr/atlas:\\ a map, one bubble per
+                          survey, 2015--2024};
+    \node[step=ink2, right=0.5cm of a] (b) {\textbf{2. Find the data}\\[3pt] \footnotesize the map is a public
+                          \emph{uMap} (n\textdegree\,1165805);\\ each layer = one zoning of the surveys};
+    \node[step=emc, right=0.5cm of b] (c) {\textbf{3. Choose the zoning}\\[3pt] \footnotesize layer \emph{``Grand centre
+                          urbain -- ville centre''} = the \textbf{central commune}};
+    \node[step=emc, right=0.5cm of c] (d) {\textbf{4. Download}\\[3pt] \footnotesize the layer as GeoJSON:\\
+                          \NSurveys\ surveys $\times$ $\sim$70 indicators $\rightarrow$ one CSV file};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+  \end{tikzpicture}
+
+  \vspace{0.8em}
+  \begin{columns}[t]
+    \begin{column}{0.48\textwidth}
+      \textbf{Why the central commune?}\\ It is the area of our OSM networks and of the INSEE commune
+      $\Rightarrow$ the three sources describe \textbf{the same place}.
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{What we keep per survey:} year, bike share of \Emc{trips} and of km, people interviewed
+      + the INSEE commuting share of the \textbf{same commune, same year}.\\[2pt]
+      \footnotesize Check: Grenoble row = atlas page, figure by figure.
+    \end{column}
+  \end{columns}
+  \vfill
+  {\scriptsize File: \texttt{data/emc2\_all\_purposes/emc2\_ville\_centre\_2015\_2024.csv} (downloaded 22/11/2026)}
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} Why is the bike share lower for all trips?}
+  \includegraphics[width=\linewidth]{fig10_grenoble_modal_split_trips_vs_commuting}
+  \begin{itemize}
+    \item \textbf{Walking} is \GreWalkTrips\,\% of all trips but only \GreWalkCommute\,\% of commutes: the many short
+          trips (school, shops, leisure) are walked.
+    \item A trip to work is long (\GreWorkMeanKm\,km on average): too far to walk, a good bike distance.
+    \item $\Rightarrow$ for all trips the bike share is \GreRatio\ $\times$ the commuting share in Grenoble.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} Kilometres of pistes + bandes: per street or per side?}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{fig06_piste_bande_per_side}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{itemize}
+        \item Official data count \textbf{each facility}: lanes on both sides of a street = 2.
+        \item Our old count: once \textbf{per street}.
+        \item New count from the OSM tags, per side:\\ Grenoble \GreSideSeventeen\ $\rightarrow$ \GreSideTwentyTwo\ km
+              (old: \GreAxisSeventeen\ $\rightarrow$ \GreAxisTwentyTwo).
+      \end{itemize}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{lccc}
+        \toprule
+        Paris & official & per side & per street \\
+        \midrule
+        2018 & 386 & \ParisSideEighteen\ (\ParisSideGapEighteen\,\%) & \ParisAxisEighteen\ (\ParisAxisGapEighteen\,\%) \\
+        2023 & 516 & \ParisSideTwentyThree\ (\ParisSideGapTwentyThree\,\%) & -- \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} An error found and fixed in the old count}
+  \begin{itemize}
+    \item Since $\sim$2023, OSM mappers draw cycle tracks as \textbf{separate lines} and tag the street
+          \texttt{cycleway=separate}.
+    \item The LTS classifier calls that street a ``separated bike lane'' $\Rightarrow$ the old count included
+          \textbf{both} the street and the track.
+    \item Paris 2026: \textbf{\ParisAxisTwentySix\ km} per street (wrong) vs \textbf{\ParisSideTwentySix\ km} per side.
+  \end{itemize}
+  \vspace{0.6em}
+  \begin{block}{Consequences}
+    \begin{itemize}
+      \item The calibration uses 2017--2022 only, so the old results were \textbf{not} affected.
+      \item From now on: per-side count, and 2026 km values are not used for calibration.
+      \item Still to do: compare with \texttt{amenagements-cyclables.fr} (next slide).
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} amenagements-cyclables.fr: what it shows, what we got}
+  \begin{columns}[t]
+    \begin{column}{0.47\textwidth}
+      \textbf{What the site shows}
+      \begin{itemize}
+        \item Geovélo's map of French cycling facilities, built from OpenStreetMap.
+        \item One page per commune: km of each type (pistes, bandes, voies vertes, \ldots) and their evolution.
+        \item Each facility is counted (a lane on both sides = 2): the same rule as our \textbf{per-side} count.
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \textbf{What we got}
+      \begin{itemize}
+        \item \textcolor{fo}{\textbf{No values yet}}: the page is drawn by JavaScript and its data service could not
+              be queried from our scripts.
+        \item Checked instead on Paris's official km (open data, used by the colleagues):
+      \end{itemize}
+      \vspace{0.2em}
+      \centering\small
+      \begin{tabular}{lcc}
+        \toprule
+        Paris & official & ours, per side \\
+        \midrule
+        2018 & 386\,km & \ParisSideEighteen\,km (\ParisSideGapEighteen\,\%) \\
+        2023 & 516\,km & \ParisSideTwentyThree\,km (\ParisSideGapTwentyThree\,\%) \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{0.2em}
+  \begin{block}{To finish the check (about 5 minutes, by hand)}
+    \small Open {\footnotesize\texttt{amenagements-cyclables.fr/fr/grenoble\_38185/stats}}, copy the km of pistes and
+    bandes (2017--2022, 2026) into {\footnotesize\texttt{data/amenagements\_cyclables/*.csv}}, re-run notebook 06c.
+    Ours, per side: \GreSideSeventeen\,km (2017), \GreSideTwentyTwo\,km (2022).
+  \end{block}
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} The colleagues' model, recalibrated on all trips}
+  \[ P(u) = P_0 + (P^\infty - P_0)\,\bigl(1 - e^{-k\,u}\bigr) \qquad u = \text{new km of pistes + bandes},\;\;
+     P^\infty = 50\,\% \]
+  \begin{columns}[t]
+    \begin{column}{0.55\textwidth}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{lcc}
+        \toprule
+        $k$ of Grenoble (per km) & before & \textbf{now} \\
+                                 & commuting, per street & all trips, per side \\
+        \midrule
+        strict $\rho$ rule        & \KOldStrict & \textbf{\KNewStrict} \\
+        generalised $\rho$       & \KOldGen    & \textbf{\KNewGenOsm} -- \textbf{\KNewGenOff} \\
+        direct 2017--2022        & \KOldDirect & \textbf{\KNewDirect} \\
+        scenario intermediate    &             & \KNewInter \\
+        scenario optimistic      &             & \KNewOpti \\
+        \bottomrule
+      \end{tabular}}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{itemize}
+        \item $k$ is \textbf{about halved}: the old calibration mixed Grenoble's \emph{commuting} share with
+              Paris's \emph{all-trip} share.
+        \item Strict $\rho$ rule: Grenoble had Paris's 11\,\% of trips in \textbf{\StrictYear} (\StrictKm\ km)
+              -- inside the OSM history, \textbf{no extrapolation to 2010} any more.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} Where does the gap come from?}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{fig09_attribution_alpha}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{itemize}
+        \item Grenoble's share of all trips grew from \GreAllSeventeen\ to \GreAllTwentyTwo\,\% in 2017--2022.
+        \item \Ours{Our model} credits the network with \AlphaLtsPct\,\% of it (fitted on 11 cities: everything that
+              grows \emph{with} the network).
+        \item \Fo{The colleagues} credit lanes with 17--25\,\% (e-bikes, Covid, parking\ldots\ do the rest).
+        \item With the same credit ($\alpha$), the two models agree within a factor \RatioHarmOpti--\RatioHarm.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} Same money, same start, same variable}
+  \begin{columns}[c]
+    \begin{column}{0.64\textwidth}
+      \includegraphics[width=\linewidth]{fig07_budget_to_share}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \begin{itemize}
+        \item Both start at \StartAll\,\% of all trips (2026 network).
+        \item \Ours{Our model} rises fast first: connecting the calm islands is cheap and effective.
+        \item \Fo{First-order}: every km has the same effect, at 400\,\euro/m.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} How much money for +2.5 points of all trips?}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\linewidth]{fig08_budget_for_2p5_points}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \resizebox{\linewidth}{!}{%
+      \begin{tabular}{lccc}
+        \toprule
+        M\euro\ for & +1\pp & +2.5\pp & +5\pp \\
+        \midrule
+        \Ours{our model}            & \BudOursOne & \BudOursTwo & \BudOursFive \\
+        our model, $\alpha = 0.21$  & \BudHarmTwentyOneOne & \BudHarmTwentyOneTwo & \BudHarmTwentyOneFive \\
+        \Fo{first order}, optimistic & \BudOptiOne & \BudOptiTwo & \BudOptiFive \\
+        first order, direct         & \BudDirectOne & \BudDirectTwo & \BudDirectFive \\
+        first order, gen.\ $\rho$   & \BudGenOsmOne & \BudGenOsmTwo & \BudGenOsmFive \\
+        \bottomrule
+      \end{tabular}}
+      \vspace{0.5em}
+      \begin{itemize}
+        \item First order needs \textbf{$\sim$\RatioNow$\times$} our budget for +2.5 points.
+        \item Keeping only the lane part of our gain: factor \textbf{\RatioHarmOpti--\RatioHarm}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} The 11 cities: commuting and all trips, 2017--2022}
+  \centering
+  \includegraphics[height=0.82\textheight]{figB1_11_cities_commuting_vs_all_trips}
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} Commuting by bike in 2022 (INSEE)}
+  \centering
+  \includegraphics[height=0.82\textheight]{fig01_insee_bike_commuting_2022}
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} All budgets (M\euro) for +1, +2.5, +5 points of all trips}
+  \centering\small
+  \begin{tabular}{llccc}
+    \toprule
+    & model & +1\pp & +2.5\pp & +5\pp \\
+    \midrule
+    \Ours{ours} & convert (A)                         & \BudOursOne & \BudOursTwo & \BudOursFive \\
+                & refit (B)                           & \BudRefitOne & \BudRefitTwo & \BudRefitFive \\
+                & lane part, $\alpha = \AlphaCol$     & \BudHarmSeventeenOne & \BudHarmSeventeenTwo & \BudHarmSeventeenFive \\
+                & lane part, $\alpha = 0.21$          & \BudHarmTwentyOneOne & \BudHarmTwentyOneTwo & \BudHarmTwentyOneFive \\
+                & lane part, $\alpha = 0.25$          & \BudHarmTwentyFiveOne & \BudHarmTwentyFiveTwo & \BudHarmTwentyFiveFive \\
+    \midrule
+    \Fo{first order} & strict $\rho$                  & \BudStrictOne & \BudStrictTwo & \BudStrictFive \\
+                & generalised $\rho$, Paris official km & \BudGenOffOne & \BudGenOffTwo & \BudGenOffFive \\
+                & generalised $\rho$, Paris OSM km    & \BudGenOsmOne & \BudGenOsmTwo & \BudGenOsmFive \\
+                & direct 2017--2022                   & \BudDirectOne & \BudDirectTwo & \BudDirectFive \\
+                & scenario intermediate               & \BudInterOne & \BudInterTwo & \BudInterFive \\
+                & scenario optimistic                 & \BudOptiOne & \BudOptiTwo & \BudOptiFive \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.5em}
+  ``$>$38.6'': not reached within the MLCC lookup table (38.6\MEUR). Before (notebook 06, commuting share, per street):
+  +2.5\pp\ cost \OldOursTwo\MEUR\ (ours) vs \OldGenTwo\MEUR\ (first order, generalised $\rho$).
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} Formulas and sources}
+  \small
+  \begin{itemize}
+    \item \textbf{Conversion}: $P^{all}_c = A_c\,(P^{comm}_c)^{b}$, $b = \ConvB$ (\NFit\ cities), $A_c$ through the city's
+          survey point; Paris: pooled $A = \ConvA$. Km share (sensitivity): $A = \ConvKmA$, $b = \ConvKmB$.
+    \item \textbf{Our model, all trips} (A): $P^{all} = A_{Gre}\,(v\,P^{2w})^{b}$ with $P^{2w} = 0.5\,\mathrm{logistic}(\alpha_c + \beta I)$,
+          $A_{Gre} = \GreA$, $v$ = bikes / two-wheelers = \GreV.
+    \item \textbf{Lane part}: $P = P_0 + \frac{\alpha}{\alpha_{LTS}}(P_{MLCC} - P_0)$, $\alpha_{LTS} = \AlphaLts$.
+    \item \textbf{First order}: $k = -\ln\!\bigl(1 - \alpha\frac{P_T - P_0}{P^\infty - P_0}\bigr) / \Delta u$, $\alpha = \AlphaCol$
+          (implied by the colleagues' $k^{Paris}$), 400\,\euro/m (350 optimistic).
+    \item \textbf{Data}: INSEE NAV2A 2006--2022; Cerema EMC\textsuperscript{2} atlas 2015--2024 (uMap layers, downloaded
+          22/11/2026); OpenStreetMap history 2017--2022 + 2026; Paris open data (386 / 516 km).
+    \item \textbf{Code}: notebooks \texttt{02b\_commute\_vs\_all\_purposes}, \texttt{06c\_fair\_comparison\_all\_purposes};
+          figures: \texttt{Meetings/23\_11\_2026/notebook/make\_figures.ipynb}.
+  \end{itemize}
+\end{frame}
+
+
+\end{document}

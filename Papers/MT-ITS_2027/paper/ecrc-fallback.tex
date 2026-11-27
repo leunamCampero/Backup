@@ -1,0 +1,36 @@
+% =====================================================================================================
+%  Stand-in for ecrc.sty -- used ONLY when ecrc.sty is not found.
+%
+%  The conference package (TRPRO_MT-ITS 2027_latex_templates, and the zip it came from) does not contain
+%  ecrc.sty, although the template loads it. Download it from Elsevier (https://www.elsevier.com/latex,
+%  "ecrc" package for Procedia camera-ready articles) or ask the organisers, and put it in this folder:
+%  the main file then uses the real package and this file is ignored.
+%
+%  This stand-in only defines the commands used by the template and approximates the Procedia page
+%  (trim 192 x 262 mm, single column) so that the page count of the draft is realistic. It is NOT the
+%  official layout: check the page count again with the real ecrc.sty before submitting.
+% =====================================================================================================
+\geometry{paperwidth=192mm,paperheight=262mm,top=25mm,bottom=23mm,left=15mm,right=15mm,
+          headsep=6mm,footskip=8mm}
+\usepackage{framed}
+\providecommand{\volume}[1]{}
+\providecommand{\firstpage}[1]{}
+\providecommand{\journalname}[1]{\gdef\ecrcfallbackjournal{#1}}
+\providecommand{\runauth}[1]{}
+\providecommand{\jid}[1]{}
+\providecommand{\jnltitlelogo}[1]{}
+\providecommand{\dochead}[1]{\gdef\ecrcfallbackdochead{#1}}
+\providecommand{\email}[1]{}
+\providecommand{\normalMode}{}
+\providecommand{\colrule}{\hline}
+\providecommand{\toprule}{\hline}
+\providecommand{\botrule}{\hline}
+% nomenclature box with a definition list, as in the Procedia template (elsarticle has its own versions)
+\let\nomenclature\relax \let\endnomenclature\relax
+\let\deflist\relax \let\enddeflist\relax \let\defitem\relax \let\defterm\relax
+\newenvironment{nomenclature}{\begin{framed}\noindent\textbf{Nomenclature}\par\small}{\end{framed}}
+\newenvironment{deflist}[1][]{\begin{list}{}{\setlength{\labelwidth}{3.2em}\setlength{\leftmargin}{3.8em}
+  \setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}\setlength{\topsep}{2pt}
+  \renewcommand{\makelabel}[1]{##1\hfil}}}{\end{list}}
+\newcommand{\defitem}[1]{\item[#1]}
+\newcommand{\defterm}[1]{#1}

@@ -30,12 +30,15 @@ investments in **Grenoble** up to 2050.
 | # | Notebook | Question | Run time* |
 |---|---|---|---|
 | 1 | [`01_build_lts_networks`](notebooks/01_build_lts_networks.ipynb) | How did each city's cycling network and its stress level evolve, 2017–2026? | 30 s (Grenoble, saved) · 2–10 min per city rebuilt offline from the shipped OSM data |
-| 2 | [`02_insee_mode_shares`](notebooks/02_insee_mode_shares.ipynb) | What share of workers commute by bike, car, transit, foot? | 2 s (from the shipped INSEE extract) |
+| 2 | [`02_insee_mode_shares`](notebooks/02_insee_mode_shares.ipynb) | What share of workers commute by bike, car, transit, foot? | 5 s (from the shipped INSEE extract) |
+| 2b | [`02b_commute_vs_all_purposes`](notebooks/02b_commute_vs_all_purposes.ipynb) | How does the commuting bike share translate into the bike share of *all trips*? (EMC² surveys, 37 cities) | 5 s |
 | 3 | [`03_infrastructure_vs_bike_share`](notebooks/03_infrastructure_vs_bike_share.ipynb) | Do better networks go with more cycling? What does it predict for 2026? | 20 s |
 | 4 | [`04_mlcc_vs_genetic_algorithm`](notebooks/04_mlcc_vs_genetic_algorithm.ipynb) | With a given budget, which streets to upgrade? Greedy heuristic vs genetic algorithm | 13 min |
 | 5 | [`05_mlcc_lookup_table`](notebooks/05_mlcc_lookup_table.ipynb) | For every budget from 0 to 39 M€: what network, what predicted share? | 40 s (5 min to rebuild) |
 | 6 | [`06_order_of_magnitude_vs_first_order_model`](notebooks/06_order_of_magnitude_vs_first_order_model.ipynb) | Is the predicted effect of the same order of magnitude as a classic "km of lanes" model? | 10 s (5 min first time) |
 | 6b | [`06b_lookup_tables_for_backcasting`](notebooks/06b_lookup_tables_for_backcasting.ipynb) | Beginner-friendly: calibrate the "km of lanes" model (k, ρ, α) step by step and save one budget → share table for every model, ready for a backcasting model | 10 s |
+| 6c | [`06c_fair_comparison_all_purposes`](notebooks/06c_fair_comparison_all_purposes.ipynb) | Fair comparison: both models on the all-purpose share, piste + bande counted per side as official statistics | 5 s (2 min to recount the km) |
+| 6d | [`06d_long_run_symmetric_comparison`](notebooks/06d_long_run_symmetric_comparison.ipynb) | MLCC continued to the complete network; both models up to 300 M€; symmetric comparison (same potential, α, history, start, physical bounds) | 10 s (≈ 30 min to recompute the lookup extension) |
 | 7a | [`07a_backcasting_2050_target_35pct`](notebooks/07a_backcasting_2050_target_35pct.ipynb) | Cheapest yearly plan to reach a 35 % bike share in 2050 | seconds |
 | 7b | [`07b_backcasting_2050_co2_target`](notebooks/07b_backcasting_2050_co2_target.ipynb) | Cheapest yearly plan to cut cumulative car CO₂ by 10 % over 2027–2050 | 1 min |
 
@@ -56,6 +59,14 @@ investments in **Grenoble** up to 2050.
   "km of piste + bande" model calibrated on Paris/Grenoble needs **32–40 M€**. The gap shrinks to a factor of
   2–4 once only the lane-attributable part of the growth is kept (harmonised comparison): the network model credits
   connectivity with effects the simpler model attributes to other factors.
+* **Fair comparison (steps 2b, 6c).** INSEE measures *commuting*; the first-order model uses the share of *all trips*.
+  Across 34 French city centres (EMC² surveys) the all-purpose share is proportional to the commuting share
+  (≈ 0.56 ×; Grenoble 0.61 ×, 11.5 % of trips in 2020). On that common variable Grenoble's 2026 network gives
+  **13.6 %** of all trips (22.8 % commuting two-wheelers). Re-fitting the model on all-purpose shares is not needed
+  (same fit quality, same MLCC plans). With piste + bande counted per side, and both models recalibrated on all
+  trips, +2.5 points of all trips cost **1.2 M€** (LTS/MLCC) vs **21–27 M€** (first-order; 12.7 M€ optimistic):
+  the gap comes from how much of the growth each model credits to infrastructure (≈ 51 % vs 17–25 %), not
+  from the choice of variable. Keeping only the lane part of our gain (α = 0.21) gives 9.3 M€.
 * **Backcasting (step 7).** Reaching a **35 %** predicted share in 2050 needs about **16.4 M€** of cumulative
   investment (with at most 2 M€ per year). Cutting cumulative car CO₂ 2027–2050 by **10 %** through cycling
   infrastructure alone is only feasible in the optimistic car-substitution scenario (≈ 9.4 M€); in the
@@ -109,13 +120,18 @@ cyclelts/                 Python package with all the code (documented module by
   simplify.py             network simplification that keeps lengths and LTS
   metrics.py              network length and largest-connected-component metrics
   insee.py                INSEE census tables → mode shares (step 2)
+  emc2.py                 EMC² all-purpose shares and the commuting → all-trips conversion (step 2b)
+  piste_bande.py          km of pistes + bandes, per street axis and per side (step 6c)
+  figures.py              common figure style; figures saved to results/figures/<notebook>/
   mode_share.py           capped-logit model infrastructure → bike share (step 3)
   optimization.py         MLCC heuristic, genetic algorithm, lookup table (steps 4-6)
   plotting.py             interactive Plotly maps
 notebooks/                the 7 steps, to run in order
 data/                     inputs: city boundaries, OSM snapshots, INSEE extract (see data/README.md)
 results/                  every output, one folder per step (see results/README.md)
+  figures/<notebook>/     the figures of the notebooks as PNG files
 docs/                     methodology notes and references
+Meetings/<DD_MM_YYYY>/    one folder per meeting: notebook/ (figures + numbers), figures/, slides/ (see Meetings/README.md)
 extras/dos_category/      side study: "Degree of Separation" classification of the Grenoble network
 ```
 

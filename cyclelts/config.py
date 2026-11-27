@@ -20,6 +20,9 @@ Folder layout::
         order_of_magnitude/         comparison with a first-order model (step 6)
         lookup_tables_for_backcasting/  budget -> share tables of all models (step 6b)
         backcasting/                2026-2050 investment plans (step 7)
+        commute_to_all_purposes/    commuting -> all-purpose bike share conversion (step 2b)
+        fair_comparison_all_purposes/  both models on all-purpose shares (step 6c)
+        figures/<notebook>/         every figure, as PNG
 """
 from __future__ import annotations
 
@@ -48,6 +51,16 @@ LOOKUP_DIR = RESULTS_DIR / "mlcc_lookup"
 ORDER_OF_MAGNITUDE_DIR = RESULTS_DIR / "order_of_magnitude"
 BACKCASTING_DIR = RESULTS_DIR / "backcasting"
 BACKCASTING_LOOKUP_DIR = RESULTS_DIR / "lookup_tables_for_backcasting"
+
+# All-purpose bike shares (EMC² household travel surveys) and the fair comparison
+EMC2_DIR = DATA_DIR / "emc2_all_purposes"
+AMENAGEMENTS_DIR = DATA_DIR / "amenagements_cyclables"
+ALL_PURPOSES_DIR = RESULTS_DIR / "commute_to_all_purposes"
+FAIR_COMPARISON_DIR = RESULTS_DIR / "fair_comparison_all_purposes"
+LONG_RUN_DIR = RESULTS_DIR / "long_run_comparison"          # step 6d: long run and symmetric comparison
+
+# Every figure of every notebook, one sub-folder per notebook (see cyclelts/figures.py)
+FIGURES_DIR = RESULTS_DIR / "figures"
 
 # Name of the run folder used for every result in the repository.
 # A new name = a completely fresh download (see notebooks/01_build_lts_networks.ipynb).

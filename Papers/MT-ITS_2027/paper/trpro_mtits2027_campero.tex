@@ -1,0 +1,405 @@
+% =====================================================================================================
+%  MT-ITS 2027 (Transportation Research Procedia) -- DRAFT: methodology and results only.
+%  Template: TRPRO_MT-ITS 2027_latex_templates (unchanged; this file follows it).
+%  Figures ../figures/*.pdf, numbers values.tex, tables tables/*.tex: all written by
+%  ../notebook/make_paper_figures.ipynb. Compile: latexmk -pdf trpro_mtits2027_campero.tex
+%  File name follows the template rule "procedia acronym_conference acronym_authorslastname".
+% =====================================================================================================
+\documentclass[3p,times,procedia]{elsarticle}
+\flushbottom
+
+%% The `ecrc' package must be called to make the CRC functionality available.
+%% ecrc.sty is missing from the conference package: until it is added to this folder, an approximate
+%% stand-in is used (see ecrc-fallback.tex).
+\IfFileExists{ecrc.sty}{\usepackage{ecrc}}{\input{ecrc-fallback}}
+
+\volume{00}
+\firstpage{1}
+\journalname{Transportation Research Procedia}
+\runauth{M. Campero Jurado et al.}
+\jid{trpro}
+
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+\biboptions{authoryear}
+\usepackage[figuresright]{rotating}
+\usepackage[bookmarks=false]{hyperref}
+    \hypersetup{colorlinks,
+      linkcolor=blue,
+      citecolor=blue,
+      urlcolor=blue}
+
+\input{values.tex}
+% ---- notation ---------------------------------------------------------------------------------------
+\newcommand{\Lref}{\bar L}
+\newcommand{\LCC}{\Lambda}
+\newcommand{\pmax}{\bar p}
+\newcommand{\eur}{\,\text{\euro}}
+\providecommand{\euro}{EUR}
+\newcommand{\MEUR}{\,M\texteuro}
+\providecommand{\texteuro}{EUR}
+
+\begin{document}
+\begin{frontmatter}
+
+\dochead{10th International Conference on Models and Technologies for Intelligent Transportation Systems (MT-ITS 2027)}%
+
+\title{Predicting Bicycle Mode Share Through Low-Stress Network Connectivity}
+
+\author[a]{Manuel Campero Jurado\corref{cor1}}
+\author[b]{Antonio Sciarreta}
+\author[b]{Vinith Kumar Lakshmanan}
+\author[b]{Alexandre Lanvin}
+\address[a]{Independent Researcher, France}
+\address[b]{IFP Energies nouvelles, Rueil-Malmaison, France}
+
+\begin{abstract}
+%% Text of abstract
+[Abstract -- to be written.]
+\end{abstract}
+
+\begin{keyword}
+bicycle mode share; level of traffic stress; network connectivity; cycling infrastructure investment; household travel survey; OpenStreetMap
+\end{keyword}
+\cortext[cor1]{Corresponding author. E-mail address: manuel.campero-jurado@ifpen.fr (M. Campero Jurado), antonio.sciarreta@ifpen.fr (A. Sciarreta).}
+\end{frontmatter}
+
+\email{manuel.campero-jurado@ifpen.fr}
+
+%% main text
+\vspace*{-6pt}
+\section{Introduction}
+\label{sec:intro}
+[Introduction -- to be written.]
+
+% =====================================================================================================
+\section{Methodology}
+\label{sec:method}
+
+The method has four steps (Fig.~\ref{fig:lts}--\ref{fig:budget}): (i) build the yearly cycling network of each
+city and grade every street by its level of traffic stress (LTS); (ii) summarise each network by two metrics,
+its size and its low-stress connectivity, and relate them to the commuting bicycle share measured by the census;
+(iii) convert that commuting share into the share of all trips, the variable used by lane-length models; and
+(iv) compare, for the same budget and on the same variable, the gain predicted by our network model with that of
+a first-order lane-length model. The notation is summarised in the box below.
+
+\begin{nomenclature}
+\begin{deflist}[$\Lref_i$]
+\defitem{$L_{i,t}$}\defterm{length of the cycling network (LTS 1--4), km; $\Lref_i=\max_t L_{i,t}$ reference length}
+\defitem{$\LCC^{s}_{i,t}$}\defterm{length of the largest connected component of the sub-network with LTS $\le s$, km}
+\defitem{$N,\ C,\ I$}\defterm{normalised length, low-stress connectivity and infrastructure index (Eqs.~\ref{eq:N}, \ref{eq:logit})}
+\defitem{$p$}\defterm{commuting share: workers whose main mode to work is a two-wheeler (INSEE census), fraction}
+\defitem{$P$}\defterm{all-trip bicycle share: trips of residents aged 5+ whose main mode is the bicycle (EMC$^2$ surveys)}
+\defitem{$\kappa_i,\ \gamma$}\defterm{level and elasticity of the commuting $\to$ all-trip conversion (Eq.~\ref{eq:conv})}
+\defitem{$B,\ \lambda$}\defterm{cumulative investment budget (\texteuro); unit cost of a facility (\texteuro/m)}
+\defitem{$u$}\defterm{added length of \emph{pistes} + \emph{bandes cyclables} (separated tracks + painted lanes), km}
+\defitem{$k,\ P^{\infty}$}\defterm{efficiency (1/km) and saturation share of the first-order model (Eq.~\ref{eq:fo})}
+\defitem{$\alpha$}\defterm{part of the observed growth of $P$ attributed to the cycling infrastructure}
+\defitem{$I_{max},\ u_{max}$}\defterm{physical upper bounds of the two inputs (Section~\ref{sec:fair})}
+\end{deflist}
+\end{nomenclature}
+
+\subsection{Low-stress networks and their two metrics}
+\label{sec:metrics}
+For each of the \NCities\ French communes of Table~\ref{tab:cities}, the cycling network inside the official
+boundary is extracted from OpenStreetMap with OSMnx \citep{boeing2017}, as it was on 31 December of each year
+2017--2022 (historical Overpass queries) and in 2026. Every street segment receives one facility type read from its
+tags (separated track, painted lane, shared bus lane, calm or mixed-traffic street, \ldots), a speed limit and a
+number of lanes, and from them a level of traffic stress following \citet{mekuria2012} and \citet{furth2016}:
+LTS~1 is comfortable for almost everybody (separated tracks, car-free paths, very calm streets), LTS~4 only for
+confident cyclists. Missing tags take the more stressful value. In 2026, car roads without any cycling facility are
+added as LTS~5: they are not part of the cycling network but are candidates for an upgrade (Fig.~\ref{fig:lts}).
+
+Each yearly network is summarised by two numbers, both divided by the city's reference length $\Lref_i$ so that
+cities of different sizes can be pooled:
+\begin{equation}
+  N_{i,t} = L_{i,t}/\Lref_i ,\qquad
+  C_{i,t} = \sum_{s=1}^{4} w_s\,\LCC^{s}_{i,t}/\Lref_i ,\qquad
+  w_s\propto e^{-(s-1)},\ \ w = (\WOne,\ \WTwo,\ \WThree,\ \WFour). \label{eq:N}
+\end{equation}
+$N$ measures how much network exists; $C$ measures how far one can ride \emph{without} exceeding a given stress,
+with the weight decreasing with the stress level, so that $C$ rewards above all a large connected LTS~1 network.
+
+\subsection{Commuting mode-share model}
+\label{sec:model}
+The dependent variable is the INSEE census share of workers commuting by two-wheeler, $p_{i,t}$ (table NAV2A); it is
+used instead of the bicycle-only share because INSEE separates bicycles from motorbikes only from 2017, and the
+bicycle accounts for 86--97\,\% of it in our cities in 2022 (74\,\% in Paris). The model is a capped logistic curve of the index $I$:
+\begin{equation}
+  p_{i,t} = \pmax\;\sigma\!\left(a_i + b\,I_{i,t}\right),\qquad I_{i,t}=\omega N_{i,t}+(1-\omega)\,C_{i,t},
+  \qquad \sigma(z)=\frac{1}{1+e^{-z}} ,
+  \label{eq:logit}
+\end{equation}
+with a ceiling $\pmax=50\,\%$ (an assumption: the share may approach but not exceed it), one intercept $a_i$ per city
+(the local context: topography, climate, public transport, \ldots) and one slope $b$ common to all cities (the
+effect of the network). It is fitted as a fractional logit \citep{papke1996}, a binomial generalised linear model
+of $p/\pmax$, on the \NCityYears\ city-years 2017--2022; the 2026 network is never used for fitting. The weight
+$\omega\in\{0,0.05,\ldots,1\}$ and the model structure (pooled, city intercepts, city intercepts and slopes) are
+chosen by leave-one-year-out cross-validation: each calendar year is removed for all cities, the model is fitted on
+the other five years and its root-mean-square error (RMSE) is measured on the removed year.
+
+\subsection{Investment plans and the budget--share curve}
+\label{sec:mlcc}
+An investment upgrades a street segment of LTS $s\in\{2,\ldots,5\}$ to LTS~1 at a cost $\lambda_s\,\ell$, with $\ell$
+its length and $\lambda_s=(\CostTwo,\ \CostThree,\ \CostFour,\ \CostFive)$\,\texteuro/m for $s=2,\ldots,5$. For a
+budget $B$, the greedy plan MLCC (\emph{maximise the largest connected component}) first links the LTS~1 islands of
+the city by the cheapest paths, then grows the main LTS~1 component outward through the least stressful streets,
+until the money runs out. MLCC is run for cumulative budgets increasing by steps of 0.04\MEUR\ from Grenoble's 2026
+network until every eligible street is LTS~1, which happens after \BDone\MEUR; beyond that budget the network, and
+therefore any prediction based on it, no longer changes. Applying Eq.~(\ref{eq:logit}) to each resulting network gives a
+budget--share curve $p(B)$.
+
+\subsection{From commuting to all trips}
+\label{sec:conv}
+Lane-length models are usually calibrated on the share of \emph{all} trips, $P$, which differs from the commuting
+share $p$: commuting trips are longer and more regular, and the census counts only workers. The two are linked with
+the EMC$^2$ household travel surveys of Cerema \citep{cerema2025}, which report $P$ for the residents of the central
+commune of each surveyed area (density class \emph{grand centre urbain, ville centre}); \NSurveys\ surveys were
+carried out between 2015 and 2024, ten of them in our cities (Table~\ref{tab:cities}; Paris is covered by a
+different survey). For each surveyed commune, the INSEE bicycle commuting share $p^{b}$ of the same year is
+attached (2022 for the surveys of 2023--2024; before 2017, the two-wheeler share times the 2017 bicycle fraction),
+and the cross-section of cities is fitted in logarithms:
+\begin{equation}
+  P = \kappa\,\bigl(p^{b}\bigr)^{\gamma},\qquad p^{b}_{i,t}=v_i\,p_{i,t},
+  \label{eq:conv}
+\end{equation}
+with $v_i$ the bicycle fraction of two-wheeler commuters. The elasticity $\gamma$ is common; each city keeps its
+own level $\kappa_i$, chosen so that the curve passes through its survey point (pooled $\kappa$ for Paris). Two ways
+of putting the model of Section~\ref{sec:model} on the all-trip scale are compared: (A) \emph{convert} its
+predictions with Eq.~(\ref{eq:conv}), keeping $a_i$ and $b$; (B) \emph{refit} Eq.~(\ref{eq:logit}) on the converted
+shares $P_{i,t}$ with a ceiling of 50\,\% of all trips. Because MLCC selects streets from the network only, the
+investment plans are identical in A and B; only the share attached to each budget changes.
+
+\subsection{Lane-length model and like-for-like comparison}
+\label{sec:fo}
+The reference is a first-order model in which each new kilometre of \emph{piste} or \emph{bande} closes a fixed
+fraction $k$ of the gap to a saturation share $P^{\infty}$:
+\begin{equation}
+  P(u) = P_0 + \bigl(P^{\infty}-P_0\bigr)\bigl(1-e^{-k u}\bigr),\qquad u = \frac{B}{\lambda},\quad \lambda = 400\,\text{\texteuro/m},
+  \label{eq:fo}
+\end{equation}
+where only the part $\alpha$ of an observed growth $P_0\to P_T$ is credited to the $u_T$ km built in the
+meantime:
+\begin{equation}
+  k = -\frac{1}{u_T}\ln\!\left(1-\alpha\,\frac{P_T-P_0}{P^{\infty}-P_0}\right).
+  \label{eq:k}
+\end{equation}
+For Paris, the reference values ($u$ from 386 to 516\,km of pistes + bandes and $P$ from 3 to 11\,\% between 2018
+and 2023) give $k^{Par}=\KParis\times10^{-3}$\,km$^{-1}$ with $\alpha=\AlphaCol$ and $P^{\infty}=50\,\%$. The lane-length
+model transfers it to Grenoble with the \emph{$\rho$ rule}, which assumes that equal shares require equal values of
+$k\,u$ ($k^{Gre}=k^{Par}u^{Par}/u^{Gre}$, generalised to every year 2017--2022 with a correction for the difference in
+shares). Kilometres are counted
+as in official statistics, i.e.\ per side of the street: a separated track counts once, \texttt{cycleway:left/right/both}
+=\,\texttt{track} or \texttt{lane} once per side, and a street tagged \texttt{cycleway=separate} is not counted again.
+
+\subsection{A symmetric comparison}
+\label{sec:fair}
+The two models differ in their input (kilometres of lanes or connectivity of the low-stress network), in how money
+becomes input (a flat 400\,\texteuro/m or the MLCC plan) and in several modelling choices that have nothing to do with
+infrastructure. To compare only the former, both models are put under five common rules:
+\begin{itemize}
+\item[R1] \emph{Same variable and start}: the all-trip share $P$ (Eq.~\ref{eq:conv}), from $P_0=\StartAll\,\%$, our
+  prediction for Grenoble's 2026 network.
+\item[R2] \emph{Same potential}: $P^{\infty}=50\,\%$ of all trips. For our model, the logistic curve of
+  Eq.~(\ref{eq:logit}) is written directly on $P$ with this ceiling (route B form).
+\item[R3] \emph{Same attribution, acting on the response only}: both models credit the infrastructure with the same
+  part $\alpha$ of Grenoble's observed growth 2017--2022, $\Delta P_{obs}$. In the lane-length model $\alpha$ sets $k$
+  (Eq.~\ref{eq:k} with Grenoble's $\Delta u_{obs}$); in ours it sets the slope,
+  \begin{equation}
+    b_\alpha=\frac{\operatorname{logit}\bigl((P_{2017}+\alpha\Delta P_{obs})/P^{\infty}\bigr)-\operatorname{logit}\bigl(P_{2017}/P^{\infty}\bigr)}{I_{2022}-I_{2017}},
+    \qquad a_\alpha=\operatorname{logit}(P_0/P^{\infty})-b_\alpha I_{2026},
+    \label{eq:sym}
+  \end{equation}
+  with $\operatorname{logit}(x)=\ln\frac{x}{1-x}$, so that $P(B)=P^{\infty}\sigma\bigl(a_\alpha+b_\alpha I(B)\bigr)$, where
+  $I(B)$ is the index of the MLCC network bought with $B$. In neither model does $\alpha$ change the potential.
+\item[R4] \emph{Same calibration data}: Grenoble 2017--2022 for both ($P$ from \GreAllSeventeen\ to \GreAllTwentyTwo\,\%,
+  $u$ +\DUObs\,km per side, $I$ from \ISeventeen\ to \ITwentyTwo).
+\item[R5] \emph{Physical bounds of the input}: $I$ cannot exceed its value for a network in which every street is
+  LTS~1 ($I_{max}=\IMax$); $u$ cannot exceed the length of lanes on both sides of every street of the network,
+  $u_{max}=2\Lref-u_{2026}=\UMax$\,km (\BUMax\MEUR).
+\end{itemize}
+Rules R2 and R3 correct an asymmetry of the usual way of harmonising attribution, which scales the whole predicted
+gain of one model by $\alpha/\alpha_{LTS}$ and thereby also lowers its ceiling, while the other model keeps its
+potential and only its rate $k$ changes. The comparison is reported for $\alpha=\AlphaCol$ (the value implied by
+$k^{Par}$), 0.21 and 0.25, and for every $\alpha$ between 0.10 and 0.60.
+
+% =====================================================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{Networks and calibration of the commuting model}
+Table~\ref{tab:cities} summarises the panel. Between 2017 and 2022 the networks grew little in length ($N$ close to
+one) but their low-stress connectivity $C$ increased in every city, while the bicycle commuting share rose by 3 to 6
+points. Grenoble, the city used for the investment analysis, has the highest share (\GreBikeTwentyTwo\,\% of workers in
+2022) and, with Strasbourg, the highest connectivity; its 2026 network has \GreLtsOne\,km of LTS~1, \GreLtsTwo\,km of LTS~2 and only
+\GreLtsThree\ and \GreLtsFour\,km of LTS~3 and~4, plus \GreLtsFive\,km of LTS~5 candidate roads (Fig.~\ref{fig:lts}).
+
+\begin{table}[!htb]
+\caption{The eleven cities. $\Lref$: reference length of the cycling network; $N$, $C$: Eq.~(\ref{eq:N});
+$p^{b}$: bicycle commuting share and $p$: two-wheeler commuting share (INSEE, \%); $P$: all-trip bicycle share (EMC$^2$,
+survey year); $u$: pistes + bandes counted per side (km).}
+\label{tab:cities}
+\footnotesize
+\begin{tabular*}{\hsize}{@{\extracolsep{\fill}}lrrrrrrrcr@{}}
+\toprule
+City & $\Lref$ (km) & $N_{2022}$ & $C_{2017}$ & $C_{2022}$ & $p^{b}_{2017}$ & $p^{b}_{2022}$ & $p_{2022}$ & $P$ (year) & $u_{2022}$ \\
+\colrule
+\csname @@input\endcsname tables/tab_cities.tex
+\botrule
+\end{tabular*}
+\end{table}
+
+
+
+Cross-validation compares three structures of Eq.~(\ref{eq:logit}), each with its best weight $\omega$. A single
+intercept cannot represent the differences of context between cities (RMSE 2.9 points). City-specific slopes reduce
+the error to \CvBest\ points but use 22 parameters for 66 observations; we retain city intercepts with a common slope
+(\CvRetained\ points, 12 parameters),
+with $\omega=\WN$: length and connectivity both matter, connectivity slightly more. For Grenoble,
+$a=\AGre$ and $b=\BSlope$. The held-out predictions follow the observations across the whole range of shares
+(Fig.~\ref{fig:cv}). Applied to Grenoble's networks, the model gives \GreModelSeventeen\,\% in 2017,
+\GreModelTwentyTwo\,\% in 2022 (observed: 17.2 and \GreTwoWTwentyTwo\,\%) and \StartCommute\,\% for the 2026 network.
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[b]{0.485\textwidth}\centering
+\includegraphics[width=\linewidth]{fig1_grenoble_lts_2026}
+\caption{Grenoble's network in 2026 by level of traffic stress (OpenStreetMap). LTS~5: car roads without cycling
+facility, candidates for an upgrade.}
+\label{fig:lts}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.485\textwidth}\centering
+\includegraphics[width=\linewidth]{fig2_calibration_cv}
+\caption{Observed two-wheeler commuting share and prediction of the retained model for the held-out year
+(66 city-years, leave-one-year-out cross-validation).}
+\label{fig:cv}
+\end{minipage}
+\end{figure}
+
+
+
+\subsection{From commuting to all trips}
+In every surveyed city the all-trip bicycle share is lower than the commuting share: in Grenoble in 2020,
+\GreCommTwenty\,\% of workers commuted by bicycle but only \GreTripsTwenty\,\% of all trips (and \GreKmTwenty\,\% of the
+kilometres) were made by bicycle (EMC$^2$, \GreRespondents\ respondents). Across the \NFit\ surveys with a share of at
+least 1\,\%, Eq.~(\ref{eq:conv}) gives $\kappa=\ConvA$ and $\gamma=\ConvG\pm\ConvGse$ ($R^2=\ConvRsq$, leave-one-city-out
+error \ConvLoo\ points; Fig.~\ref{fig:conv}): the all-trip share is simply proportional to the commuting share, at
+about 0.56 times it. For Grenoble, the curve through its survey point gives $\kappa_{Gre}=\KappaGre$, with
+$v_{Gre}=\VGre$. Grenoble's all-trip share thus rose from \GreAllSeventeen\ to \GreAllTwentyTwo\,\% between 2017 and 2022,
+and our model predicts \StartAll\,\% of all trips for the 2026 network instead of \StartCommute\,\% of commuters.
+
+Routes A and B fit the historical data equally well (cross-validated RMSE \CvA\ and \CvB\ points of all-trip share) and
+give similar 2026 predictions (\StartAll\ and \StartRefit\,\%). They differ only through the ceiling, $\approx$\CeilA\,\% of all
+trips for route A and 50\,\% for route B. Route A, which needs no new calibration, gives the level of our predictions;
+route B has the potential of the lane-length model and is the form of the symmetric comparison (rule R2).
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[b]{0.485\textwidth}\centering
+\includegraphics[width=\linewidth]{fig3_commuting_vs_all_trips}
+\caption{All-trip bicycle share (EMC$^2$ surveys, central communes, 2015--2024) against the commuting bicycle share of
+the same commune (INSEE). Line: fit of Eq.~(\ref{eq:conv}).}
+\label{fig:conv}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.485\textwidth}\centering
+\includegraphics[width=\linewidth]{fig5_long_run_as_calibrated}
+\caption{Grenoble from its 2026 network: all-trip share against cumulative budget, each model as calibrated (ours with
+MLCC plans; lane length with the Paris $\rho$ rule), up to 300\MEUR.}
+\label{fig:budget}
+\end{minipage}
+\end{figure}
+
+\subsection{Kilometres of pistes and bandes}
+Counted per side, Grenoble had \GreSideSeventeen\,km of pistes + bandes in 2017 and \GreSideTwentyTwo\,km in 2022
+(\GreAxisSeventeen\ and \GreAxisTwentyTwo\,km per street axis). On Paris the per-side count is \ParisSideGapEighteen\,\% and
+\ParisSideGapTwentyThree\,\% from the official 386 and 516\,km of 2018 and 2023. Per-axis counts of recent maps double-count
+streets tagged \texttt{cycleway=separate} (Paris 2026: \ParisAxisTwentySix\ against \ParisSideTwentySix\,km).
+
+\subsection{The two models as calibrated}
+With Grenoble's all-trip share and per-side kilometres, the efficiency of the lane-length model is
+$k=\KPerKmRange\times10^{-3}$\,km$^{-1}$, about five times $k^{Par}$, which reflects the smaller size of Grenoble's
+network. Fig.~\ref{fig:budget} draws both models from the same start up to 300\MEUR. Ours rises steeply for the first
+millions, because connecting the existing low-stress islands is cheap and raises $C$ a lot: +2.5 points of all-trip
+share cost \BudOursTwo\MEUR, against \BudGenOsmTwo\MEUR\ for the lane-length model. MLCC completes the network after
+\BDone\MEUR; ours then stays at \OursAComplete\,\% (route A), while the lane-length model, at \FoAtDone\,\% for the same
+budget, keeps rising and reaches \OursAComplete\,\% only after \CrossA\MEUR, i.e.\ \CrossAKm\,km of new lanes per side,
+more than three times Grenoble's present length. It would reach \FoAtUMax\,\% at the physical bound $u_{max}$. With route B, whose
+potential is the same 50\,\% of trips, ours levels off at \OursBComplete\,\% and is not overtaken before $u_{max}$.
+
+The crossing comes from the structure of the models rather than from data. First, the inputs behave differently: $I$ stops growing
+when every street is low-stress, whereas $u$ is unbounded and each kilometre has the same effect wherever it is built,
+including on streets that are already calm. Second, the potentials differ: route A inherits a ceiling of
+$\approx$\CeilA\,\% of trips from the commuting model, while the lane-length model assumes 50\,\%. Neither ceiling is observed:
+the highest all-trip share in the \NSurveys\ EMC$^2$ surveys is \EmcMax\,\%, so shares above it are extrapolations for
+both models. The attributions also differ ($\alpha_{LTS}=\AlphaLts$ against \AlphaCol). The symmetric comparison removes
+all three differences.
+
+\begin{figure}[!htb]
+\centering
+\begin{minipage}[b]{0.485\textwidth}\centering
+\includegraphics[width=\linewidth]{fig6_symmetric_comparison}
+\caption{Symmetric comparison (rules R1--R5): both models with the same potential, start, calibration data and
+attribution $\alpha$, as functions of the cumulative budget.}
+\label{fig:sym}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.485\textwidth}\centering
+\includegraphics[width=\linewidth]{fig7_crossing_vs_alpha}
+\caption{Symmetric comparison for every attribution $\alpha$: budget at which the lane-length model overtakes ours,
+budget at which ours reaches 90\,\% of its gain, and budgets for +2.5 points.}
+\label{fig:cross}
+\end{minipage}
+\end{figure}
+
+\subsection{Symmetric comparison}
+Under rules R1--R5 (Fig.~\ref{fig:sym}), the network model remains the cheaper way to raise the share: +2.5 points
+cost \SymOursTwoSeventeen, \SymOursTwoTwentyOne\ and \SymOursTwoTwentyFive\MEUR\ for $\alpha=0.17$, 0.21 and 0.25, against
+\SymFoTwoSeventeen, \SymFoTwoTwentyOne\ and \SymFoTwoTwentyFive\MEUR\ for the lane-length model, i.e.\
+\SymRatioSeventeen\ to \SymRatioTwentyFive\ times less. Both models predict nearly the same share once the network is
+complete: \SymOursCompleteSeventeen, \SymOursCompleteTwentyOne\ and \SymOursCompleteTwentyFive\,\% for ours against
+\SymFoAtDoneSeventeen, \SymFoAtDoneTwentyOne\ and \SymFoAtDoneTwentyFive\,\% for the lane-length model with the same
+\BDone\MEUR. Calibrated on the same history, they therefore agree on what the complete network delivers and differ on
+the path to it: ours obtains its gains first, by connecting the low-stress islands, the lane-length model at a constant
+rate. The lane-length model overtakes ours only at \SymCrossSeventeen, \SymCrossTwentyOne\ and \SymCrossTwentyFive\MEUR, and,
+for any $\alpha$ between 0.10 and 0.60, between \CrossAlphaMin\ and \CrossAlphaMax\MEUR\ (Fig.~\ref{fig:cross}), i.e.\ around
+the budget that completes the network, after ours has delivered 90\,\% of its gain (\NinetyMin--\NinetyMax\MEUR). Its
+further gains come from lanes added to a network that is already low-stress; Grenoble's 2017--2022 history, on which
+both models are calibrated, contains no such situation, so these gains are an extrapolation of the model's form rather
+than an estimate.
+
+\subsection{Limitations}
+Both models describe associations, not causal effects. The LTS is inferred from OpenStreetMap tags, which rarely
+record traffic volumes or intersection design. The conversion to all trips rests on one survey per city. The
+symmetric slope $b_\alpha$ is calibrated on a five-year change of the index ($\Delta I=0.056$), part of which may reflect
+more complete mapping (the network length grew by 7\,\% in OpenStreetMap); the two models also price infrastructure
+differently (MLCC unit costs per LTS level against a flat 400\,\texteuro/m). The Paris reference share (11\,\% of trips in
+2023) comes from a GPS-trace study; applying Eq.~(\ref{eq:conv}) to Paris's census share (\ParisCommute\,\%) gives
+\ParisAllConv\,\%, which suggests that the Paris calibration of the lane-length model may not be on the same scale as
+household surveys.
+
+% =====================================================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+[Conclusions -- to be written.]
+
+%% References
+\begin{thebibliography}{}
+% Draft list: check every entry before submission.
+\bibitem[Boeing(2017)]{boeing2017}Boeing, G., 2017. OSMnx: New methods for acquiring, constructing, analyzing, and
+visualizing complex street networks. Computers, Environment and Urban Systems 65, 126--139.
+
+\bibitem[Cerema(2025)]{cerema2025}Cerema, 2025. Atlas des principaux indicateurs des EMC$^2$ r\'ealis\'ees entre 2015
+et 2024. https://emc2.cerema.fr/atlas (accessed 22 November 2026).
+
+\bibitem[Furth et al.(2016)]{furth2016}Furth, P.G., Mekuria, M.C., Nixon, H., 2016. Network connectivity for low-stress
+bicycling. Transportation Research Record 2587, 41--49.
+
+\bibitem[Mekuria et al.(2012)]{mekuria2012}Mekuria, M.C., Furth, P.G., Nixon, H., 2012. Low-stress bicycling and network
+connectivity. Report 11-19, Mineta Transportation Institute, San Jos\'e.
+
+\bibitem[Papke and Wooldridge(1996)]{papke1996}Papke, L.E., Wooldridge, J.M., 1996. Econometric methods for fractional
+response variables with an application to 401(k) plan participation rates. Journal of Applied Econometrics 11, 619--632.
+\end{thebibliography}
+
+\end{document}
