@@ -42,3 +42,5 @@ Tip: `DD_MM_YYYY` folders sort by day, not by date, in a file explorer; this REA
 | Date | Topic | Slides |
 |---|---|---|
 | 23/11/2026 | Fair comparison of the two bike-share models: commuting vs all trips (EMC²), km of lanes counted per side | [`23_11_2026/slides/meeting_23_11_2026.pdf`](23_11_2026/slides/meeting_23_11_2026.pdf) |
+| 27/11/2026 | When the lane-length model overtakes ours: large budgets, network completion, fair comparison with the same rules | [`27_11_2026/slides/meeting_27_11_2026.pdf`](27_11_2026/slides/meeting_27_11_2026.pdf) |
+| 30/11/2026 | Cost by target LTS (one price per metre, Réseau vélo et marche prices): MLCC re-run, ours converted to all trips vs FORBAC for 3 α | [`30_11_2026/slides/meeting_30_11_2026.pdf`](30_11_2026/slides/meeting_30_11_2026.pdf) |

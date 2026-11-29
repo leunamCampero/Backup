@@ -1,0 +1,435 @@
+% =====================================================================================================
+%  Meeting 27/11/2026 -- long run and fair comparison of the two models
+%  Figures:  ../figures/*.pdf     numbers: values.tex
+%  All three are written by ../notebook/make_figures.ipynb: run it, then compile this file with
+%  latexmk -pdf meeting_27_11_2026.tex   (or pdflatex twice)
+% =====================================================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{../figures/}}
+\input{values.tex}
+
+% ---- colours (same as the figures) ------------------------------------------------------------------
+\definecolor{ours}{HTML}{2A78D6}
+\definecolor{fo}{HTML}{EB6834}
+\definecolor{emc}{HTML}{1BAF7A}
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{soft}{HTML}{EEF4FC}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=ours}
+\setbeamercolor{block title}{bg=ours,fg=white}
+\setbeamercolor{block body}{bg=soft}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{\hfill\textcolor{ink2}{\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1em}\vspace{0.6em}}
+
+\tikzset{
+  box/.style={draw=#1, line width=1pt, rounded corners=4pt, fill=white, text width=2.85cm, minimum height=2.3cm,
+              align=left, font=\small},
+  num/.style={circle, fill=#1, text=white, font=\bfseries, minimum size=0.65cm},
+  arr/.style={-{Stealth[length=3mm]}, line width=1pt, ink2}}
+\usetikzlibrary{calc}
+
+\newcommand{\MEUR}{\,M\euro}
+\newcommand{\pp}{\,pp}
+\newcommand{\Ours}[1]{\textcolor{ours}{\textbf{#1}}}
+\newcommand{\Fo}[1]{\textcolor{fo}{\textbf{#1}}}
+\newcommand{\Emc}[1]{\textcolor{emc}{\textbf{#1}}}
+
+\tikzset{reason/.style={draw=#1, line width=1pt, rounded corners=4pt, fill=white, text width=4.0cm,
+                        minimum height=3.6cm, align=left, font=\small, anchor=north}}
+
+\title{When does the lane-length model overtake ours?}
+\subtitle{Large budgets, and a comparison with the same rules for both models}
+\author{Meeting of 27 November 2026}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{The question, and the short answer}
+  \textbf{Last time} (budget up to 38.6\MEUR): +2.5 points of all trips cost \Ours{\OursATwo\MEUR} with our model,
+  \Fo{\FoTwo\MEUR} with the lane-length model.\\[4pt]
+  \textbf{But} with more money, the lane-length model ends higher. When, and why?
+  \vspace{0.8em}
+  \begin{block}{Short answer}
+    \begin{enumerate}
+      \item Our network has an \textbf{end}: after \BDoneR\MEUR\ every street is low-stress, nothing is left to buy.
+      \item Their model has \textbf{no end}: each new km of lane adds share, even on streets that are already calm.
+      \item With the \textbf{same rules} for both, they reach the \textbf{same share} when the network is complete;
+            ours gets +2.5 points \textbf{2.4 to 3.2 times cheaper} (1.5 to 2.3 times if our streets also cost
+            400\,\euro/m).
+    \end{enumerate}
+  \end{block}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Our network has an end}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \includegraphics[width=\linewidth]{fig1_network_completion}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \begin{itemize}
+        \setlength\itemsep{0.5em}
+        \item We ran MLCC beyond 38.6\MEUR.
+        \item The calm (LTS~1) network grows from \LccStart\ to \LccEnd\,km.
+        \item After \textbf{\BDone\MEUR}, every street is LTS~1: the network is \textbf{complete}.
+        \item After that, our model cannot change any more.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Each model as calibrated, up to 300\MEUR}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \includegraphics[width=\linewidth]{fig2_long_run_as_calibrated}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      \begin{itemize}
+        \setlength\itemsep{0.4em}
+        \item \Ours{Ours}: \OursAComplete\,\% when the network is complete.
+        \item \Fo{Lane length}: \FoAtDone\,\% at the same budget; it reaches \OursAComplete\,\% only at
+              \textbf{\CrossA\MEUR} (\CrossAKm\,km of new lanes, 3$\times$ today).
+        \item Ours with the \textbf{same 50\,\% ceiling} as theirs: \OursBComplete\,\%, never overtaken
+              (even with lanes on both sides of every street: \FoAtUMax\,\%).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Why does their curve go higher? Three differences}
+  \centering
+  \begin{tikzpicture}
+    \node[reason=fo] at (0,0) {\textbf{1. The input}\\[4pt]
+      \Ours{Ours}: connectivity, which stops when every street is calm.\\[3pt]
+      \Fo{Theirs}: km of lanes, unlimited; every km counts the same, wherever it is.};
+    \node[reason=fo] at (4.6,0) {\textbf{2. The ceiling}\\[4pt]
+      \Ours{Ours}: $\approx$\CeilA\,\% of trips (from the 50\,\% commuting ceiling).\\[3pt]
+      \Fo{Theirs}: 50\,\% of trips.\\[3pt]
+      \footnotesize No French city is above \EmcMax\,\% (EMC\textsuperscript{2}).};
+    \node[reason=fo] at (9.2,0) {\textbf{3. The part credited to infrastructure, $\alpha$}\\[4pt]
+      \Ours{Ours} \AlphaLts, \Fo{theirs} \AlphaCol.\\[3pt]
+      Last time, $\alpha$ shrank \textbf{our whole curve} (ceiling included) but only \textbf{their speed}.};
+  \end{tikzpicture}
+
+  \vspace{0.8em}
+  $\Rightarrow$ a fair comparison must give both models the \textbf{same rules}.
+\end{frame}
+
+\begin{frame}{What is $\alpha$, and where do its values come from?}
+  \textbf{$\alpha$ = the part of a city's observed growth in cycling that is due to infrastructure.}
+  The rest comes from e-bikes, Covid, parking rules, fuel prices, \ldots\\[2pt]
+  {\small Grenoble 2017 $\rightarrow$ 2022: \PSeventeen\ $\rightarrow$ 14.0\,\% of trips, i.e.\ +\ObsGain\ points.
+  With $\alpha = 0.21$, infrastructure explains $0.21 \times \ObsGain = \GainTwentyOne$ point.}
+  \vspace{0.3em}
+
+  \centering\small
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{@{}clp{7.6cm}@{}}
+    \toprule
+    $\alpha$ & from & meaning \\
+    \midrule
+    \Fo{\AlphaColThree} & colleagues' $k_{Paris}$ & Paris 2018--2023: 3 $\rightarrow$ 11\,\% of trips with +130\,km of lanes;
+        their $k_{Paris}$ explains only 17\,\% of these 8 points \\
+    \Fo{0.21} & colleagues' scenario & their ``intermediate'' scenario \\
+    \Fo{0.25} & colleagues' scenario & their ``optimistic'' scenario \\
+    \Ours{\AlphaLts} & our model & fitted on 11 cities, it explains \ModelGain\ of Grenoble's \ObsGain\ points \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.3em}
+  \raggedright\normalsize
+  The fair comparison uses the colleagues' three values for \textbf{both} models: the least favourable to ours.
+\end{frame}
+
+\begin{frame}{What changed since 23/11: no more ``$\times\,\alpha/0.51$''}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\linewidth]{fig6_alpha_old_vs_new}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \small
+      \textbf{23/11} (dotted): every gain of ours $\times\,0.21/\AlphaLts = \ScaleTwentyOne$, \textbf{ceiling included}
+      (our maximum fell to \OldCeilTwentyOne\,\%), while theirs kept its 50\,\%. Not symmetric.\\[6pt]
+      \textbf{27/11} (solid): $\alpha$ changes only the \textbf{speed} of each model, never its ceiling:
+      \begin{itemize}
+        \item theirs: $\alpha$ sets $k$
+        \item ours: $\alpha$ sets the slope $b$
+      \end{itemize}
+      so that \textbf{both} reproduce $\alpha \times \ObsGain$ points of Grenoble 2017--2022.\\[4pt]
+      \renewcommand{\arraystretch}{1.1}
+      \begin{tabular}{@{}lccc@{}}
+        \toprule
+        $\alpha$ & 0.17 & 0.21 & 0.25 \\
+        \midrule
+        $k$ ($10^{-3}$/km) & \KSeventeen & \KTwentyOne & \KTwentyFive \\
+        $b$ (fitted: \SlopeFit) & \SlopeSeventeen & \SlopeTwentyOne & \SlopeTwentyFive \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Two ways to put $\alpha$ into our model}
+  \begin{columns}[t]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{23/11: divide by our own $\alpha$}
+        \[ P_\alpha(B) = P_0 + \frac{\alpha}{\alpha_{LTS}}\,\bigl(P(B) - P_0\bigr) \]
+        \small
+        $\alpha_{LTS} = \AlphaLts$: our fitted model explains \ModelGain\ of Grenoble's \ObsGain\ points.\\[4pt]
+        For $\alpha = 0.21$: every gain $\times\,\ScaleTwentyOne$.\\[4pt]
+        \textcolor{fo}{\textbf{Problem}}: the \textbf{ceiling} shrinks too: complete network \OursAComplete\
+        $\rightarrow$ \OldCeilTwentyOne\,\%. Their $\alpha$ never touches their 50\,\%.
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{27/11: recalibrate the slope}
+        \[ P(I) = 50\,\%\times\sigma\bigl(a + b\,I\bigr) \]
+        \small
+        Keep the \textbf{form} and the \textbf{50\,\% ceiling}; choose\\
+        $\bullet$ $b$ so that the model explains only $\alpha$ of Grenoble's 2017--2022 growth,\\
+        $\bullet$ $a$ so that it starts at \PZero\,\% in 2026.\\[4pt]
+        This is \textbf{exactly} what $\alpha$ does to their $k$.\\[4pt]
+        For $\alpha = 0.21$: complete network \textbf{\PDoneTwentyOne\,\%}.
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.6em}
+  \centering
+  {\small $\sigma(z) = 1/(1+e^{-z})$ is the logistic curve; $I$ = connectivity index of the network (0 to 1).}
+\end{frame}
+
+\begin{frame}{Recalibrating our slope, step by step ($\alpha = 0.21$)}
+  \small
+  \begin{enumerate}
+    \setlength\itemsep{0.45em}
+    \item \textbf{History}, Grenoble 2017 $\rightarrow$ 2022: share \PSeventeen\ $\rightarrow$ 14.0\,\% (+\ObsGain\ points);
+          connectivity $I$ \ISeventeen\ $\rightarrow$ \ITwentyTwo\ ($\Delta I = \DeltaI$).
+    \item \textbf{Credit infrastructure with $\alpha$}: $0.21 \times \ObsGain = \GainTwentyOne$ point
+          $\Rightarrow$ the model must go from \PSeventeen\ to \TargetTwentyOne\,\%.
+    \item \textbf{Slope}, in logit units ($\operatorname{logit}x = \ln\frac{x}{1-x}$, with $x = P/50\,\%$):\\
+          logit(\PSeventeen/50) = \LogitStart, \quad logit(\TargetTwentyOne/50) = \LogitTargetTwentyOne\\
+          $\Rightarrow$ $b$ = (\LogitTargetTwentyOne\ $-$ (\LogitStart)) / \DeltaI\ = \textbf{\SlopeTwentyOne}
+          \quad (fitted on 11 cities: \SlopeFit).
+    \item \textbf{Intercept}: start at \PZero\,\% with the 2026 network ($I = \ITwentySix$):\\
+          $a$ = logit(\PZero/50) $-$ $b \times$ \ITwentySix\ = \LogitPZero\ $-$ \SlopeTwentyOne\ $\times$ \ITwentySix\
+          = \InterTwentyOne.
+  \end{enumerate}
+  \vspace{0.3em}
+  \begin{block}{Result, and the same recipe for their model}
+    Ours: $P = 50\,\% \times \sigma($\InterTwentyOne\ + \SlopeTwentyOne\,$I)$ $\Rightarrow$ \PDoneTwentyOne\,\% when every
+    street is low-stress ($I = \IMax$).\\[3pt]
+    Theirs: $k = -\ln\!\bigl(1 - 0.21 \times \ObsGain/(50 - \PSeventeen)\bigr) / \DUObs\,\text{km}
+    = \KTwentyOne\times10^{-3}$/km: \textbf{same history, same $\alpha$, same 50\,\%}.
+  \end{block}
+\end{frame}
+
+\begin{frame}{What the recalibration does: share against connectivity}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{fig7_slope_recalibration}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \begin{itemize}
+        \setlength\itemsep{0.5em}
+        \item All curves start at \PZero\,\% (2026 network).
+        \item Fitted slope \SlopeFit: \PDoneFit\,\% with every street low-stress.
+        \item Recalibrated slopes (solid): \OursDoneSeventeen\ / \OursDoneTwentyOne\ / \OursDoneTwentyFive\,\%. Same
+              logistic form, same 50\,\% ceiling, only a \textbf{weaker response} to connectivity.
+        \item 23/11 (dotted): a shrunk copy of the fitted curve (route A), lowest of all.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{A fair comparison: the same five rules for both}
+  \centering
+  \renewcommand{\arraystretch}{1.3}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lcc@{}}
+    \toprule
+    rule & \Fo{lane length} & \Ours{ours} \\
+    \midrule
+    1. same start (2026) & \PZero\,\% of trips & \PZero\,\% of trips \\
+    2. same ceiling & 50\,\% of trips & 50\,\% of trips \\
+    3. same $\alpha$, acting on the speed only & $\alpha$ sets $k$ & $\alpha$ sets the slope \\
+    4. same history: Grenoble 2017--2022 & +\DUObs\,km of lanes & + connectivity \\
+         & \multicolumn{2}{c}{share \PSeventeen\ $\rightarrow$ 14.0\,\% (+\DPObs\ points)} \\
+    5. physical limit & lanes on both sides of every street & every street calm \\
+    \bottomrule
+  \end{tabular}}
+
+  \vspace{0.8em}
+  Only real differences remain: \textbf{what} is measured (km vs connectivity) and \textbf{where} the money goes
+  (flat 400\,\euro/m vs the MLCC plan).
+\end{frame}
+
+\begin{frame}{Fair comparison: same destination, ours gets there first}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \includegraphics[width=\linewidth]{fig3_fair_comparison}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      \begin{itemize}
+        \setlength\itemsep{0.4em}
+        \item Network complete (\BDoneR\MEUR):\\ ours \OursDoneSeventeen\ / \OursDoneTwentyOne\ / \OursDoneTwentyFive\,\%\\
+              theirs \FoDoneSeventeen\ / \FoDoneTwentyOne\ / \FoDoneTwentyFive\,\%\\
+              $\Rightarrow$ \textbf{the same share}.
+        \item With 10\MEUR: ours \OursTenSeventeen--\OursTenTwentyFive\,\%, theirs \FoTenSeventeen--\FoTenTwentyFive\,\%.
+        \item Theirs overtakes at \CrossSeventeen\ / \CrossTwentyOne\ / \CrossTwentyFive\MEUR: around completion.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Fair comparison: money for +2.5 points}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{fig4_budget_2p5_fair}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{itemize}
+        \setlength\itemsep{0.6em}
+        \item Ours is \textbf{\RatioSeventeen, \RatioTwentyOne\ and \RatioTwentyFive\ times cheaper}.
+        \item Why: MLCC first \textbf{connects the calm islands}, which is cheap and makes the network much
+              more usable.
+        \item The lane-length model cannot see \emph{where} a lane is built.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{For every $\alpha$: the overtaking happens around network completion}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{fig5_crossing_vs_alpha}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \begin{itemize}
+        \setlength\itemsep{0.6em}
+        \item For any $\alpha$ from 0.1 to 0.6, theirs overtakes between \CrossMin\ and \CrossMax\MEUR.
+        \item By then, ours has already given \textbf{90\,\%} of its gain (\NinetyMin--\NinetyMax\MEUR).
+        \item Their later gains come from lanes on a network that is already calm: no data shows that effect.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Is the comparison fair? What is equal, what still differs}
+  \small
+  \renewcommand{\arraystretch}{1.25}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & & \textbf{favours} \\
+    \midrule
+    \multicolumn{2}{@{}l}{\textbf{Equal}: start, ceiling, $\alpha$, Grenoble 2017--2022 history, physical limits} & -- \\
+    \midrule
+    \textbf{Still different} & & \\
+    1. what is measured & km of lanes vs connectivity of the calm network & this is the question \\
+    2. cost per metre & MLCC: \AvgCost\,\euro/m on average (calming an LTS 2 street: 200) vs 400 & \Ours{ours} \\
+    3. their $k$ & from Grenoble's own history ($k$ = \KSeventeen) instead of Paris ($\rho$ rule: \KRho) & \Fo{theirs} \\
+    4. our slope $b$ & from a small change of connectivity, partly better OSM mapping & \Fo{theirs} \\
+    \bottomrule
+  \end{tabular}}
+
+  \vspace{0.6em}
+  \begin{block}{Test of difference 2: our plan priced at 400\,\euro/m, like lanes}
+    \begin{itemize}
+      \item +2.5 points: ours \OursTwoFlatSeventeen\ / \OursTwoFlatTwentyOne\ / \OursTwoFlatTwentyFive\MEUR\ vs theirs
+            \FoTwoSeventeen\ / \FoTwoTwentyOne\ / \FoTwoTwentyFive\MEUR: still \textbf{\RatioFlatSeventeen--\RatioFlatTwentyFive\ times cheaper}.
+      \item But the network costs \BDoneFlat\MEUR\ instead of \BDoneR, and theirs overtakes after
+            \textbf{$\approx$\CrossFlatSeventeen--\CrossFlatTwentyFive\MEUR}.
+    \end{itemize}
+  \end{block}
+  $\Rightarrow$ fair on the model side; part of our advantage comes from the \textbf{cheaper calm-street upgrades}
+  that MLCC can choose. Whether 200\,\euro/m really gives LTS~1 is worth checking.
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Take-home messages}
+  \begin{enumerate}
+    \setlength\itemsep{0.8em}
+    \item The lane-length model overtakes ours around the moment our network is complete (\BDoneR\MEUR), or after
+          about \CrossFlatSeventeen\MEUR\ if our streets are priced like lanes (400\,\euro/m): its input never ends,
+          ours does.
+    \item With the \textbf{same rules}, both models predict the \textbf{same share} for a complete network.
+    \item For +2.5 points ours is \textbf{2.4--3.2 times cheaper} (\RatioFlatSeventeen--\RatioFlatTwentyFive\ at
+          400\,\euro/m): connecting the calm islands comes first.
+    \item Beyond the complete network, every prediction is an \textbf{extrapolation} (no French city above
+          \EmcMax\,\% of trips).
+    \item MLCC also says \textbf{where} to invest, which a lane-length model cannot.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{For discussion}
+  \begin{enumerate}
+    \setlength\itemsep{0.8em}
+    \item Which ceiling should both models use: 50\,\% of trips, or something closer to what cities really reach?
+    \item Which $\alpha$ for the backcasting (0.17, 0.21, 0.25, or ours \AlphaLts)? The conclusion holds for all of them.
+    \item Should the lane-length model stop at the physical limit (lanes on both sides of every street)?
+    \item The paper (MT-ITS 2027) now uses this fair comparison: comments welcome.
+  \end{enumerate}
+\end{frame}
+
+% =====================================================================================================
+\appendix
+\begin{frame}{Backup \textbullet{} All numbers}
+  \centering\small
+  \renewcommand{\arraystretch}{1.2}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    & +2.5 points (M\euro) & share, network complete & overtaking (M\euro) \\
+    & ours / theirs & ours / theirs (\%) & \\
+    \midrule
+    as calibrated (ours route A, theirs $\rho$ rule) & \OursATwo\ / \FoTwo & \OursAComplete\ / \FoAtDone & \CrossA \\
+    fair, $\alpha = 0.17$ & \OursTwoSeventeen\ / \FoTwoSeventeen & \OursDoneSeventeen\ / \FoDoneSeventeen & \CrossSeventeen \\
+    fair, $\alpha = 0.21$ & \OursTwoTwentyOne\ / \FoTwoTwentyOne & \OursDoneTwentyOne\ / \FoDoneTwentyOne & \CrossTwentyOne \\
+    fair, $\alpha = 0.25$ & \OursTwoTwentyFive\ / \FoTwoTwentyFive & \OursDoneTwentyFive\ / \FoDoneTwentyFive & \CrossTwentyFive \\
+    \bottomrule
+  \end{tabular}}
+
+  \vspace{0.8em}
+  Network complete after \BDone\MEUR. Physical limit of the lanes: \UMax\,km = \BUMax\MEUR\ at 400\,\euro/m.
+\end{frame}
+
+\begin{frame}{Backup \textbullet{} The fair comparison in formulas}
+  \small
+  \begin{itemize}
+    \setlength\itemsep{0.6em}
+    \item \Fo{Lane length}: $P(B) = P_0 + (P^\infty - P_0)\bigl(1 - e^{-k u}\bigr)$, $u = B/(400\,\text{\euro/m})$,
+          $k = -\ln\!\bigl(1 - \alpha\,\Delta P_{obs}/(P^\infty - P_{2017})\bigr)/\Delta u_{obs}$.
+    \item \Ours{Ours}: $P(B) = P^\infty\,\sigma\bigl(a + b\,I(B)\bigr)$, $I(B)$ = index of the MLCC network bought with $B$;
+          $b$ such that the model gives the same $\alpha\,\Delta P_{obs}$ over 2017--2022; $a$ such that $P = P_0$ in 2026.
+    \item $P^\infty = 50\,\%$ of trips, $P_0 = \PZero\,\%$, $\Delta P_{obs} = \DPObs$ points, $\Delta u_{obs} = \DUObs$\,km
+          per side.
+    \item Code and results: notebook \texttt{06d\_long\_run\_symmetric\_comparison},
+          \texttt{results/long\_run\_comparison/}.
+  \end{itemize}
+\end{frame}
+
+\end{document}

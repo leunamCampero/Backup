@@ -12,7 +12,7 @@ Every notebook calls :func:`use_style` once and :func:`save` for each figure::
 Design rules (kept simple on purpose):
 
 * a fixed colour per *role*, never per rank: blue = bicycle / our LTS model,
-  orange = two-wheelers / the colleagues' first-order model, aqua = third
+  orange = two-wheelers / the FORBAC first-order (lane-length) model, aqua = third
   series, grey = context (other cities, reference lines);
 * 11 cities are never 11 colours on one chart: use :func:`city_grid` (small
   multiples, one panel per city, the others in light grey behind);

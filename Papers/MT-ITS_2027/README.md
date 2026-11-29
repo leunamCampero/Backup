@@ -38,8 +38,8 @@ column) so that the page count is realistic, but **re-check the page count with 
 
 Methodology + results + 5 references end in the middle of page 7: about 1.4 pages remain for abstract,
 introduction, conclusions and the other references. One table (the cities) and seven figures, in pairs: map + cross-
-validation, conversion + long run as calibrated, symmetric comparison + crossing budget vs α (figures 5–7 come from
-notebook `06d_long_run_symmetric_comparison`). `fig4_grenoble_shares` is drawn but not used.
+validation, conversion + largest LTS 1 component vs budget, share vs budget + budget for +2.5 points (figures 5–7 come from
+notebook `06e_uniform_cost_scenarios`: two cost models, ours converted to all trips vs FORBAC for 3 α). `fig4_grenoble_shares` is drawn but not used.
 
 ## Before submission
 

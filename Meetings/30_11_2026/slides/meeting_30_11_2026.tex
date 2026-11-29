@@ -1,0 +1,293 @@
+% =====================================================================================================
+%  Meeting 30/11/2026 -- cost by target LTS (one price per metre), MLCC vs FORBAC
+%  Figures:  ../figures/*.pdf     numbers: values.tex
+%  All three are written by ../notebook/make_figures.ipynb: run it, then compile this file with
+%  latexmk -pdf meeting_30_11_2026.tex   (or pdflatex twice)
+% =====================================================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{../figures/}}
+\input{values.tex}
+
+% ---- colours (same as the figures) ------------------------------------------------------------------
+\definecolor{ours}{HTML}{2A78D6}
+\definecolor{fo}{HTML}{EB6834}
+\definecolor{emc}{HTML}{1BAF7A}
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{soft}{HTML}{EEF4FC}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=ours}
+\setbeamercolor{block title}{bg=ours,fg=white}
+\setbeamercolor{block body}{bg=soft}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{\hfill\textcolor{ink2}{\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1em}\vspace{0.6em}}
+
+\tikzset{
+  box/.style={draw=#1, line width=1pt, rounded corners=4pt, fill=white, text width=2.85cm, minimum height=2.3cm,
+              align=left, font=\small},
+  num/.style={circle, fill=#1, text=white, font=\bfseries, minimum size=0.65cm},
+  arr/.style={-{Stealth[length=3mm]}, line width=1pt, ink2}}
+\usetikzlibrary{calc}
+
+\newcommand{\MEUR}{\,M\euro}
+\newcommand{\pp}{\,pp}
+\newcommand{\Ours}[1]{\textcolor{ours}{\textbf{#1}}}
+\newcommand{\Fo}[1]{\textcolor{fo}{\textbf{#1}}}
+\newcommand{\Emc}[1]{\textcolor{emc}{\textbf{#1}}}
+
+\tikzset{reason/.style={draw=#1, line width=1pt, rounded corners=4pt, fill=white, text width=4.0cm,
+                        minimum height=3.6cm, align=left, font=\small, anchor=north}}
+
+\title{What if a cycle track costs the same everywhere?}
+\subtitle{MLCC with one price per metre (cost by target LTS), compared with FORBAC}
+\author{Meeting of 30 November 2026}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{The question, and the short answer}
+  \textbf{Until now} an upgrade to LTS~1 was priced by the stress of the street \emph{before} the works:
+  200\,\euro/m for an LTS~2 street \ldots\ 750\,\euro/m for an LTS~5 road (average \AvgA\,\euro/m).\\[3pt]
+  \textbf{Suggestion:} in practice the price depends on what is \emph{built}. A cycle track costs the same on a street
+  with a painted lane or with nothing. MLCC always builds LTS~1 $\Rightarrow$ \textbf{one price per metre}, $\lambda$.
+  \vspace{0.6em}
+  \begin{block}{Short answer}
+    \begin{enumerate}
+      \item MLCC buys the \textbf{same streets in the same order}: it never looked at the prices, they only decide
+            where the money runs out.
+      \item The complete network costs more: \Ours{\BDoneBsix\MEUR} at 636\,\euro/m instead of \BDoneA\MEUR.
+      \item +2.5 points of all trips: \Ours{\BudBsix\MEUR} instead of \BudA\MEUR; FORBAC needs
+            \Fo{\FoBudTwentyFive--\FoBudSeventeen\MEUR}. Ours is still \textbf{\RatioBsixTwentyFive\ to
+            \RatioBsixSeventeen\ times cheaper}.
+    \end{enumerate}
+    $\Rightarrow$ the advantage comes from \textbf{connectivity}, not from cheap LTS~2 upgrades.
+  \end{block}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Two cost models}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{fig1_cost_models}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \textbf{A · by initial LTS} (until now)\\
+      $c_e = \ell_e\,\lambda_{s_e}$, \ $\lambda_s$ = 200 / 415 / 590 / 750\,\euro/m\\[6pt]
+      \textbf{B · by target LTS} (suggested)\\
+      $c_e = \ell_e\,\lambda$, \ one $\lambda$ for every street\\[6pt]
+      \small LTS measures the \emph{stress} of cycling, not the \emph{works}. In A, \ShareLtsTwo\,\% of the
+      upgrades (\KmLtsTwo\ of the \KmUp\,km) are LTS~2 streets at 200\,\euro/m, the cheapest price: A may
+      underestimate their cost.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Calibrating $\lambda$ on French prices}
+  \textbf{Réseau vélo et marche}, \emph{Plateforme des coûts — aménagements cyclables} (2023 prices, \euro~HT,
+  page updated 26/09/2025)
+  \vspace{0.4em}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \small
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        facility & \euro/m \\
+        \midrule
+        two-way track (\emph{piste bidirectionnelle}) & \textbf{636} \\
+        one-way track (\emph{piste unidir.}), per side & 590 \\
+        car-free path (\emph{voie verte}) & 415 \\
+        bus + bike lane (Toulouse example) & 400 \\
+        painted lane (\emph{bande cyclable}) & 85--250 \\
+        \emph{chaucidou} (advisory lanes) & 75.5 \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Three values of $\lambda$ for scenario B}
+        \small
+        \textbf{636\,\euro/m}: one two-way track per street (central)\\[2pt]
+        \textbf{400\,\euro/m}: sensitivity, the price FORBAC uses per metre of lane\\[2pt]
+        \textbf{1\,180\,\euro/m}: a one-way track on each side ($2\times590$), upper bound
+      \end{block}
+      \scriptsize MLCC only targets LTS~1: one price is enough.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{MLCC re-run: same streets, same order, different price tag}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\linewidth]{fig2_lcc1_vs_budget}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \small
+      MLCC re-run with an unlimited budget under A and under B: \textbf{the same \NUp\ upgrades in the same
+      order} (checked). MLCC follows shortest paths and stress levels; the price only decides where it stops.\\[6pt]
+      Largest LTS~1 component: \LccStart\ $\to$ \LccEnd\,km.\\[6pt]
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        & complete & LCC$_1$ at 10\MEUR \\
+        \midrule
+        A & \BDoneA\MEUR & \LccTenA\,km \\
+        B, 400 & \BDoneBfour\MEUR & \LccTenBfour\,km \\
+        B, 636 & \BDoneBsix\MEUR & \LccTenBsix\,km \\
+        B, 1\,180 & \BDoneBeleven\MEUR & \LccTenBeleven\,km \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{The two share models: same start, same variable (all trips)}
+  \begin{columns}[t]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Ours, converted to all trips}
+        $p = 0.5\,\sigma(a + b\,I)$ \ (commuting, 11 cities)\\[2pt]
+        $P = \kappa_{Gre}\,(v\,p)^{\gamma}$ \ (EMC$^2$ conversion)\\[4pt]
+        \textbf{No $\alpha$}: the slope $b$ is the one fitted on the 11 cities.\\[2pt]
+        Network complete $\Rightarrow$ $P$ = \ShareA\,\% (ceiling $\approx$\CeilA\,\%).
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{FORBAC (first-order, km of lanes)}
+        $P(u) = P_0 + (P^\infty - P_0)(1 - e^{-k u})$, \ $P^\infty$ = 50\,\%\\[2pt]
+        $u$ = km of lanes per side, 400\,\euro/m\\[4pt]
+        $k_\alpha$ from Grenoble 2017--2022: $P$ \PSeventeen\ $\to$ \PTwentyTwo\,\%, +\DUObs\,km per side;
+        a part $\alpha$ of the growth is credited to the lanes:\\[2pt]
+        $\alpha$ = 0.17 / 0.21 / 0.25 $\to$ $k$ = \KSeventeen\ / \KTwentyOne\ / \KTwentyFive\,$\times10^{-3}$/km
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.5em}
+  Both start from \Emc{$P_0$ = \StartAll\,\%} of all trips (Grenoble, 2026 network).
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{All-trip share against budget: the first 40\MEUR}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \includegraphics[width=\linewidth]{fig4_share_vs_budget_zoom}
+    \end{column}
+    \begin{column}{0.36\textwidth}
+      \small
+      All four blue curves are the \textbf{same plan}; a higher price per metre stretches it to the right.\\[6pt]
+      Ours rises fast first: connecting the LTS~1 islands is short and raises connectivity a lot.\\[6pt]
+      FORBAC grows at a constant rate per km of lane, wherever it is built.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Budget for +2.5 points of all trips}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{fig5_budget_for_2p5}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      FORBAC needs \FoBudSeventeen\ / \FoBudTwentyOne\ / \FoBudTwentyFive\MEUR\ ($\alpha$ = 0.17 / 0.21 / 0.25).\\[6pt]
+      How many times cheaper ours is:\\[3pt]
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        $\alpha$ & 0.17 & 0.21 & 0.25 \\
+        \midrule
+        A & \RatioASeventeen & \RatioATwentyOne & \RatioATwentyFive \\
+        B, 400 & \RatioBfourSeventeen & \RatioBfourTwentyOne & \RatioBfourTwentyFive \\
+        B, 636 & \textbf{\RatioBsixSeventeen} & \textbf{\RatioBsixTwentyOne} & \textbf{\RatioBsixTwentyFive} \\
+        B, 1\,180 & \RatioBelevenSeventeen & \RatioBelevenTwentyOne & \RatioBelevenTwentyFive \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Large budgets: FORBAC ends higher}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\linewidth]{fig3_share_vs_budget}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \small
+      Budget after which FORBAC stays above ours (M\euro):\\[3pt]
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        $\alpha$ & 0.17 & 0.21 & 0.25 \\
+        \midrule
+        A & \CrossASeventeen & \CrossATwentyOne & \CrossATwentyFive \\
+        B, 400 & \CrossBfourSeventeen & \CrossBfourTwentyOne & \CrossBfourTwentyFive \\
+        B, 636 & \CrossBsixSeventeen & \CrossBsixTwentyOne & \CrossBsixTwentyFive \\
+        B, 1\,180 & \CrossBelevenSeventeen & \CrossBelevenTwentyOne & \CrossBelevenTwentyFive \\
+        \bottomrule
+      \end{tabular}\\[6pt]
+      Why: our network has an \textbf{end} (\ShareA\,\% once every street is LTS~1); FORBAC has none and
+      tends to 50\,\%. The highest share in all EMC$^2$ surveys is \EmcMax\,\%: above it both curves are
+      extrapolations.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{What this means}
+  \begin{block}{Interpretation}
+    \begin{itemize}
+      \item With one price per metre, MLCC \textbf{remains} the cheaper way to gain the first points
+            (\RatioBsixTwentyFive--\RatioBsixSeventeen\ times at 636\,\euro/m, still \RatioBelevenTwentyFive--\RatioBelevenSeventeen\
+            times at 1\,180\,\euro/m): its advantage comes from \textbf{prioritising connectivity}.
+      \item Part of the earlier margin came from the cheap LTS~2 prices: \RatioATwentyFive--\RatioASeventeen\ times with
+            cost model A.
+      \item The plan does not change, so the order of the works stays the same; only the
+            budget of each step changes.
+    \end{itemize}
+  \end{block}
+  \vspace{0.4em}
+  \textbf{Next}
+  \begin{itemize}
+    \item Price the actual interventions (traffic calming, painted lane, separated track) and check that each
+          reaches the intended LTS; let MLCC choose among them.
+    \item Price FORBAC's lanes with the same platform (a one-way track is 590\,\euro/m per side, a painted
+          lane 85--250).
+  \end{itemize}
+\end{frame}
+
+% =====================================================================================================
+\appendix
+\begin{frame}{Backup · why the prices do not change the MLCC plan}
+  \small
+  \begin{enumerate}
+    \item \textbf{Connect the LTS~1 islands}: while there are two or more, upgrade the shortest \emph{physical}
+          path between the two longest pieces.
+    \item \textbf{Expand outward} for $\gamma$ = 2, 3, 4, 5: take the longest connected piece with LTS $\le\gamma$,
+          connect it by the shortest path, upgrade its streets by distance from the connection point.
+    \item \textbf{Stop} at the first street that does not fit in the budget.
+  \end{enumerate}
+  Steps 1--2 use lengths and stress levels only; the cost enters only step 3. Any cost model gives the
+  same sequence of streets; the plan for a budget $B$ is the longest beginning of this sequence that costs at most $B$.\\[6pt]
+  This holds for \emph{any} cost table, not only a uniform one. A cost-aware plan (e.g.\ the genetic algorithm, or
+  MLCC choosing the cheapest connecting path in \euro\ instead of metres) would be the next step.
+\end{frame}
+
+\end{document}

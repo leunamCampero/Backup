@@ -39,6 +39,7 @@ investments in **Grenoble** up to 2050.
 | 6b | [`06b_lookup_tables_for_backcasting`](notebooks/06b_lookup_tables_for_backcasting.ipynb) | Beginner-friendly: calibrate the "km of lanes" model (k, ρ, α) step by step and save one budget → share table for every model, ready for a backcasting model | 10 s |
 | 6c | [`06c_fair_comparison_all_purposes`](notebooks/06c_fair_comparison_all_purposes.ipynb) | Fair comparison: both models on the all-purpose share, piste + bande counted per side as official statistics | 5 s (2 min to recount the km) |
 | 6d | [`06d_long_run_symmetric_comparison`](notebooks/06d_long_run_symmetric_comparison.ipynb) | MLCC continued to the complete network; both models up to 300 M€; symmetric comparison (same potential, α, history, start, physical bounds) | 10 s (≈ 30 min to recompute the lookup extension) |
+| 6e | [`06e_uniform_cost_scenarios`](notebooks/06e_uniform_cost_scenarios.ipynb) | cost by target LTS: MLCC re-run with one price per metre (400 / 636 / 1 180 €/m, Réseau vélo et marche prices) vs cost by initial LTS; ours converted to all trips vs FORBAC for α = 0.17 / 0.21 / 0.25 | ≈ 15 min |
 | 7a | [`07a_backcasting_2050_target_35pct`](notebooks/07a_backcasting_2050_target_35pct.ipynb) | Cheapest yearly plan to reach a 35 % bike share in 2050 | seconds |
 | 7b | [`07b_backcasting_2050_co2_target`](notebooks/07b_backcasting_2050_co2_target.ipynb) | Cheapest yearly plan to cut cumulative car CO₂ by 10 % over 2027–2050 | 1 min |
 

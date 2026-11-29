@@ -127,6 +127,22 @@ that were not piste/bande before).
   at network completion both give ≈ the same share (19.4 vs 19.6, 20.7 vs 20.7, 22.1 vs 21.9 %); the first order
   overtakes at 44–69 M€ for any α in 0.10–0.60, after ours has delivered 90 % of its gain (≈ 42 M€).
 
+## 6e. Cost by target LTS (one price per metre)
+
+* **Cost models.** A (until now): upgrade to LTS 1 priced by the LTS before the works, 200 / 415 / 590 / 750 €/m.
+  B: priced by what is built; MLCC always targets LTS 1, so one price λ: 636 €/m (two-way cycle track, central),
+  400 €/m (sensitivity) and 1 180 €/m (one-way track on each side), from the *Plateforme des coûts* of Réseau vélo et
+  marche (2023 prices, € HT).
+* **MLCC re-run** with an unlimited budget under A and B: the same 3 832 upgrades (229 km) in the same order, as
+  MLCC chooses streets by length and stress only. The plan for a budget B is the longest affordable prefix of this
+  sequence (MLCC's own stopping rule; within 0.2 pp of the incremental lookup of step 5 at every budget).
+* **Comparison**: ours converted to all trips (route A, no α) vs FORBAC for α = 0.17 / 0.21 / 0.25 (k from
+  Grenoble 2017–2022, 400 €/m of lane per side), same start 13.6 %.
+* Results: network complete after 53.1 (A), 92, 146 and 270 M€ (λ = 400, 636, 1 180); +2.5 pp cost 1.35 (A), 1.65,
+  2.6 and 4.8 M€ vs 21.0 / 17.4 / 14.6 M€ for FORBAC → 5.6–8.1× cheaper at 636 €/m (10.8–15.6× with A). FORBAC
+  overtakes for good after 77–111 M€ (A) and 46–83 M€ (636 €/m), because our network has an end (25.0 % of trips)
+  while FORBAC's lane input is unbounded and tends to 50 %.
+
 ## 7. Backcasting
 
 Least-cost yearly allocation 2027–2050 on the lookup table, subject to an annual cap (2 M€), either for a 35 %

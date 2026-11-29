@@ -52,7 +52,7 @@
 \author[b]{Antonio Sciarreta}
 \author[b]{Vinith Kumar Lakshmanan}
 \author[b]{Alexandre Lanvin}
-\address[a]{Independent Researcher, France}
+\address[a]{Independent Researcher, Mexico}
 \address[b]{IFP Energies nouvelles, Rueil-Malmaison, France}
 
 \begin{abstract}
@@ -82,8 +82,9 @@ The method has four steps (Fig.~\ref{fig:lts}--\ref{fig:budget}): (i) build the 
 city and grade every street by its level of traffic stress (LTS); (ii) summarise each network by two metrics,
 its size and its low-stress connectivity, and relate them to the commuting bicycle share measured by the census;
 (iii) convert that commuting share into the share of all trips, the variable used by lane-length models; and
-(iv) compare, for the same budget and on the same variable, the gain predicted by our network model with that of
-a first-order lane-length model. The notation is summarised in the box below.
+(iv) price the investment plans with two cost models and compare, for the same budget and on the same variable,
+the gain predicted by our network model with that of the FORBAC first-order lane-length model. The notation is
+summarised in the box below.
 
 \begin{nomenclature}
 \begin{deflist}[$\Lref_i$]
@@ -93,11 +94,10 @@ a first-order lane-length model. The notation is summarised in the box below.
 \defitem{$p$}\defterm{commuting share: workers whose main mode to work is a two-wheeler (INSEE census), fraction}
 \defitem{$P$}\defterm{all-trip bicycle share: trips of residents aged 5+ whose main mode is the bicycle (EMC$^2$ surveys)}
 \defitem{$\kappa_i,\ \gamma$}\defterm{level and elasticity of the commuting $\to$ all-trip conversion (Eq.~\ref{eq:conv})}
-\defitem{$B,\ \lambda$}\defterm{cumulative investment budget (\texteuro); unit cost of a facility (\texteuro/m)}
+\defitem{$B,\ \lambda$}\defterm{cumulative investment budget (\texteuro); unit cost of an upgrade (\texteuro/m), $\lambda_s$ if it depends on the initial LTS $s$}
 \defitem{$u$}\defterm{added length of \emph{pistes} + \emph{bandes cyclables} (separated tracks + painted lanes), km}
-\defitem{$k,\ P^{\infty}$}\defterm{efficiency (1/km) and saturation share of the first-order model (Eq.~\ref{eq:fo})}
-\defitem{$\alpha$}\defterm{part of the observed growth of $P$ attributed to the cycling infrastructure}
-\defitem{$I_{max},\ u_{max}$}\defterm{physical upper bounds of the two inputs (Section~\ref{sec:fair})}
+\defitem{$k,\ P^{\infty}$}\defterm{efficiency (1/km) and saturation share of the FORBAC model (Eq.~\ref{eq:fo})}
+\defitem{$\alpha$}\defterm{part of the observed growth of $P$ credited to the new lanes in FORBAC (Eq.~\ref{eq:k})}
 \end{deflist}
 \end{nomenclature}
 
@@ -140,16 +140,27 @@ $\omega\in\{0,0.05,\ldots,1\}$ and the model structure (pooled, city intercepts,
 chosen by leave-one-year-out cross-validation: each calendar year is removed for all cities, the model is fitted on
 the other five years and its root-mean-square error (RMSE) is measured on the removed year.
 
-\subsection{Investment plans and the budget--share curve}
+\subsection{Investment plans and cost models}
 \label{sec:mlcc}
-An investment upgrades a street segment of LTS $s\in\{2,\ldots,5\}$ to LTS~1 at a cost $\lambda_s\,\ell$, with $\ell$
-its length and $\lambda_s=(\CostTwo,\ \CostThree,\ \CostFour,\ \CostFive)$\,\texteuro/m for $s=2,\ldots,5$. For a
-budget $B$, the greedy plan MLCC (\emph{maximise the largest connected component}) first links the LTS~1 islands of
-the city by the cheapest paths, then grows the main LTS~1 component outward through the least stressful streets,
-until the money runs out. MLCC is run for cumulative budgets increasing by steps of 0.04\MEUR\ from Grenoble's 2026
-network until every eligible street is LTS~1, which happens after \BDone\MEUR; beyond that budget the network, and
-therefore any prediction based on it, no longer changes. Applying Eq.~(\ref{eq:logit}) to each resulting network gives a
-budget--share curve $p(B)$.
+An investment upgrades a street segment $e$ of length $\ell_e$ and LTS $s_e\in\{2,\ldots,5\}$ to LTS~1. The greedy
+plan MLCC (\emph{maximise the largest connected component}) first links the LTS~1 islands of the city by the shortest
+physical paths, then grows the main LTS~1 component outward through the least stressful streets, and stops at the
+first upgrade that no longer fits in the budget $B$. Its choices depend on lengths and stress levels only: whatever
+the unit costs, MLCC run with an unlimited budget gives one sequence of upgrades, and the plan for a budget $B$ is
+the longest beginning of this sequence that costs at most $B$. Two cost models are compared:
+\begin{equation}
+  \text{(A) by initial LTS: } c_e=\ell_e\,\lambda_{s_e},\ \ \lambda_s=(\CostTwo,\ \CostThree,\ \CostFour,\ \CostFive)\,\text{\texteuro/m};
+  \qquad \text{(B) by target LTS: } c_e=\ell_e\,\lambda .
+  \label{eq:cost}
+\end{equation}
+Model A prices the stress of the street before the works, which is not the work required: building the same
+protected track costs about the same on a street with a painted lane or with none. Since MLCC always targets LTS~1,
+a cost that depends only on the target needs a single price $\lambda$. It is taken from the French cost platform of
+\citet{rvm2025} (2023 prices, excluding VAT): 636\,\texteuro/m for a two-way cycle track (central value), 1\,180\,\texteuro/m
+for a one-way track on each side ($2\times590$, upper value) and 400\,\texteuro/m as a sensitivity value, the unit cost
+used for lanes in the FORBAC model. Applying Eq.~(\ref{eq:logit}) to the network bought with each $B$ gives a
+budget--share curve $p(B)$; beyond the budget that upgrades every eligible street, the network, and therefore any
+prediction based on it, no longer changes.
 
 \subsection{From commuting to all trips}
 \label{sec:conv}
@@ -166,64 +177,35 @@ and the cross-section of cities is fitted in logarithms:
   \label{eq:conv}
 \end{equation}
 with $v_i$ the bicycle fraction of two-wheeler commuters. The elasticity $\gamma$ is common; each city keeps its
-own level $\kappa_i$, chosen so that the curve passes through its survey point (pooled $\kappa$ for Paris). Two ways
-of putting the model of Section~\ref{sec:model} on the all-trip scale are compared: (A) \emph{convert} its
-predictions with Eq.~(\ref{eq:conv}), keeping $a_i$ and $b$; (B) \emph{refit} Eq.~(\ref{eq:logit}) on the converted
-shares $P_{i,t}$ with a ceiling of 50\,\% of all trips. Because MLCC selects streets from the network only, the
-investment plans are identical in A and B; only the share attached to each budget changes.
+own level $\kappa_i$, chosen so that the curve passes through its survey point (pooled $\kappa$ for Paris). The
+predictions of the model of Section~\ref{sec:model} are put on the all-trip scale by converting them with
+Eq.~(\ref{eq:conv}), keeping $a_i$ and $b$; no attribution factor is applied to them.
 
-\subsection{Lane-length model and like-for-like comparison}
+\subsection{The FORBAC lane-length model and the comparison}
 \label{sec:fo}
-The reference is a first-order model in which each new kilometre of \emph{piste} or \emph{bande} closes a fixed
-fraction $k$ of the gap to a saturation share $P^{\infty}$:
+The reference is FORBAC, a first-order model in which each new kilometre of \emph{piste} or \emph{bande} closes a
+fixed fraction $k$ of the gap to a saturation share $P^{\infty}=50\,\%$:
 \begin{equation}
-  P(u) = P_0 + \bigl(P^{\infty}-P_0\bigr)\bigl(1-e^{-k u}\bigr),\qquad u = \frac{B}{\lambda},\quad \lambda = 400\,\text{\texteuro/m},
+  P(u) = P_0 + \bigl(P^{\infty}-P_0\bigr)\bigl(1-e^{-k u}\bigr),\qquad u = \frac{B}{400\,\text{\texteuro/m}},
   \label{eq:fo}
 \end{equation}
-where only the part $\alpha$ of an observed growth $P_0\to P_T$ is credited to the $u_T$ km built in the
-meantime:
+where only the part $\alpha$ of an observed growth $P_{0}\to P_T$ is credited to the $u_T$ km built in the meantime:
 \begin{equation}
   k = -\frac{1}{u_T}\ln\!\left(1-\alpha\,\frac{P_T-P_0}{P^{\infty}-P_0}\right).
   \label{eq:k}
 \end{equation}
-For Paris, the reference values ($u$ from 386 to 516\,km of pistes + bandes and $P$ from 3 to 11\,\% between 2018
-and 2023) give $k^{Par}=\KParis\times10^{-3}$\,km$^{-1}$ with $\alpha=\AlphaCol$ and $P^{\infty}=50\,\%$. The lane-length
-model transfers it to Grenoble with the \emph{$\rho$ rule}, which assumes that equal shares require equal values of
-$k\,u$ ($k^{Gre}=k^{Par}u^{Par}/u^{Gre}$, generalised to every year 2017--2022 with a correction for the difference in
-shares). Kilometres are counted
-as in official statistics, i.e.\ per side of the street: a separated track counts once, \texttt{cycleway:left/right/both}
+Here $k$ is calibrated on Grenoble's own history 2017--2022: the all-trip share rose from \GreAllSeventeen\ to
+\GreAllTwentyTwo\,\% (Section~\ref{sec:conv}) while \DUObs\,km of pistes + bandes were added per side, for
+$\alpha=\AlphaCol$ (the value implied by the Paris reference of the model: $u$ from 386 to 516\,km and $P$ from 3 to
+11\,\% between 2018 and 2023, $k^{Par}=\KParis\times10^{-3}$\,km$^{-1}$), 0.21 and 0.25. Kilometres are counted as in
+official statistics, i.e.\ per side of the street: a separated track counts once, \texttt{cycleway:left/right/both}
 =\,\texttt{track} or \texttt{lane} once per side, and a street tagged \texttt{cycleway=separate} is not counted again.
 
-\subsection{A symmetric comparison}
-\label{sec:fair}
-The two models differ in their input (kilometres of lanes or connectivity of the low-stress network), in how money
-becomes input (a flat 400\,\texteuro/m or the MLCC plan) and in several modelling choices that have nothing to do with
-infrastructure. To compare only the former, both models are put under five common rules:
-\begin{itemize}
-\item[R1] \emph{Same variable and start}: the all-trip share $P$ (Eq.~\ref{eq:conv}), from $P_0=\StartAll\,\%$, our
-  prediction for Grenoble's 2026 network.
-\item[R2] \emph{Same potential}: $P^{\infty}=50\,\%$ of all trips. For our model, the logistic curve of
-  Eq.~(\ref{eq:logit}) is written directly on $P$ with this ceiling (route B form).
-\item[R3] \emph{Same attribution, acting on the response only}: both models credit the infrastructure with the same
-  part $\alpha$ of Grenoble's observed growth 2017--2022, $\Delta P_{obs}$. In the lane-length model $\alpha$ sets $k$
-  (Eq.~\ref{eq:k} with Grenoble's $\Delta u_{obs}$); in ours it sets the slope,
-  \begin{equation}
-    b_\alpha=\frac{\operatorname{logit}\bigl((P_{2017}+\alpha\Delta P_{obs})/P^{\infty}\bigr)-\operatorname{logit}\bigl(P_{2017}/P^{\infty}\bigr)}{I_{2022}-I_{2017}},
-    \qquad a_\alpha=\operatorname{logit}(P_0/P^{\infty})-b_\alpha I_{2026},
-    \label{eq:sym}
-  \end{equation}
-  with $\operatorname{logit}(x)=\ln\frac{x}{1-x}$, so that $P(B)=P^{\infty}\sigma\bigl(a_\alpha+b_\alpha I(B)\bigr)$, where
-  $I(B)$ is the index of the MLCC network bought with $B$. In neither model does $\alpha$ change the potential.
-\item[R4] \emph{Same calibration data}: Grenoble 2017--2022 for both ($P$ from \GreAllSeventeen\ to \GreAllTwentyTwo\,\%,
-  $u$ +\DUObs\,km per side, $I$ from \ISeventeen\ to \ITwentyTwo).
-\item[R5] \emph{Physical bounds of the input}: $I$ cannot exceed its value for a network in which every street is
-  LTS~1 ($I_{max}=\IMax$); $u$ cannot exceed the length of lanes on both sides of every street of the network,
-  $u_{max}=2\Lref-u_{2026}=\UMax$\,km (\BUMax\MEUR).
-\end{itemize}
-Rules R2 and R3 correct an asymmetry of the usual way of harmonising attribution, which scales the whole predicted
-gain of one model by $\alpha/\alpha_{LTS}$ and thereby also lowers its ceiling, while the other model keeps its
-potential and only its rate $k$ changes. The comparison is reported for $\alpha=\AlphaCol$ (the value implied by
-$k^{Par}$), 0.21 and 0.25, and for every $\alpha$ between 0.10 and 0.60.
+Both models predict the same variable, the all-trip share $P$, from the same start, $P_0=\StartAll\,\%$ (our
+prediction for Grenoble's 2026 network). For each cost model we compare (1) the budget that completes the
+low-stress network, (2) the growth of the largest connected LTS~1 component $\Lambda^1$ with $B$, (3) the
+budget--share curves and (4) the budget for +2.5 points of $P$. The share model is the same in A and B; only the
+cost of each upgrade changes.
 
 % =====================================================================================================
 \section{Results}
@@ -290,10 +272,8 @@ about 0.56 times it. For Grenoble, the curve through its survey point gives $\ka
 $v_{Gre}=\VGre$. Grenoble's all-trip share thus rose from \GreAllSeventeen\ to \GreAllTwentyTwo\,\% between 2017 and 2022,
 and our model predicts \StartAll\,\% of all trips for the 2026 network instead of \StartCommute\,\% of commuters.
 
-Routes A and B fit the historical data equally well (cross-validated RMSE \CvA\ and \CvB\ points of all-trip share) and
-give similar 2026 predictions (\StartAll\ and \StartRefit\,\%). They differ only through the ceiling, $\approx$\CeilA\,\% of all
-trips for route A and 50\,\% for route B. Route A, which needs no new calibration, gives the level of our predictions;
-route B has the potential of the lane-length model and is the form of the symmetric comparison (rule R2).
+The converted model reproduces Grenoble's history with a cross-validated error of \CvA\ points of all-trip share.
+Its ceiling, inherited from the commuting model, is $\approx$\CeilA\,\% of all trips, against 50\,\% in FORBAC.
 
 \begin{figure}[!htb]
 \centering
@@ -304,10 +284,10 @@ the same commune (INSEE). Line: fit of Eq.~(\ref{eq:conv}).}
 \label{fig:conv}
 \end{minipage}\hfill
 \begin{minipage}[b]{0.485\textwidth}\centering
-\includegraphics[width=\linewidth]{fig5_long_run_as_calibrated}
-\caption{Grenoble from its 2026 network: all-trip share against cumulative budget, each model as calibrated (ours with
-MLCC plans; lane length with the Paris $\rho$ rule), up to 300\MEUR.}
-\label{fig:budget}
+\includegraphics[width=\linewidth]{fig6_lcc1_vs_budget}
+\caption{Largest connected LTS~1 component of Grenoble against cumulative budget: the same MLCC sequence priced with
+the two cost models of Eq.~(\ref{eq:cost}).}
+\label{fig:lcc}
 \end{minipage}
 \end{figure}
 
@@ -317,65 +297,60 @@ Counted per side, Grenoble had \GreSideSeventeen\,km of pistes + bandes in 2017 
 \ParisSideGapTwentyThree\,\% from the official 386 and 516\,km of 2018 and 2023. Per-axis counts of recent maps double-count
 streets tagged \texttt{cycleway=separate} (Paris 2026: \ParisAxisTwentySix\ against \ParisSideTwentySix\,km).
 
-\subsection{The two models as calibrated}
-With Grenoble's all-trip share and per-side kilometres, the efficiency of the lane-length model is
-$k=\KPerKmRange\times10^{-3}$\,km$^{-1}$, about five times $k^{Par}$, which reflects the smaller size of Grenoble's
-network. Fig.~\ref{fig:budget} draws both models from the same start up to 300\MEUR. Ours rises steeply for the first
-millions, because connecting the existing low-stress islands is cheap and raises $C$ a lot: +2.5 points of all-trip
-share cost \BudOursTwo\MEUR, against \BudGenOsmTwo\MEUR\ for the lane-length model. MLCC completes the network after
-\BDone\MEUR; ours then stays at \OursAComplete\,\% (route A), while the lane-length model, at \FoAtDone\,\% for the same
-budget, keeps rising and reaches \OursAComplete\,\% only after \CrossA\MEUR, i.e.\ \CrossAKm\,km of new lanes per side,
-more than three times Grenoble's present length. It would reach \FoAtUMax\,\% at the physical bound $u_{max}$. With route B, whose
-potential is the same 50\,\% of trips, ours levels off at \OursBComplete\,\% and is not overtaken before $u_{max}$.
-
-The crossing comes from the structure of the models rather than from data. First, the inputs behave differently: $I$ stops growing
-when every street is low-stress, whereas $u$ is unbounded and each kilometre has the same effect wherever it is built,
-including on streets that are already calm. Second, the potentials differ: route A inherits a ceiling of
-$\approx$\CeilA\,\% of trips from the commuting model, while the lane-length model assumes 50\,\%. Neither ceiling is observed:
-the highest all-trip share in the \NSurveys\ EMC$^2$ surveys is \EmcMax\,\%, so shares above it are extrapolations for
-both models. The attributions also differ ($\alpha_{LTS}=\AlphaLts$ against \AlphaCol). The symmetric comparison removes
-all three differences.
+\subsection{Cost models and MLCC plans}
+Run with the two cost models, MLCC upgrades the same \NUp\ street segments in the same order (\KmUp\,km); \ShareLtsTwo\,\%
+of them (\KmLtsTwo\,km) are LTS~2 streets, the cheapest under cost model A. The network is complete after
+\BDoneA\MEUR\ with model A (\AvgCostA\,\texteuro/m on average) and after \BDoneBfour, \BDoneBsix\ and \BDoneBeleven\MEUR\
+with $\lambda=400$, 636 and 1\,180\,\texteuro/m. The largest connected LTS~1 component grows from \LccStart\ to \LccEnd\,km
+(Fig.~\ref{fig:lcc}); with 10\MEUR\ it reaches \LccTenA\,km under model A and \LccTenBsix\,km at 636\,\texteuro/m.
 
 \begin{figure}[!htb]
 \centering
 \begin{minipage}[b]{0.485\textwidth}\centering
-\includegraphics[width=\linewidth]{fig6_symmetric_comparison}
-\caption{Symmetric comparison (rules R1--R5): both models with the same potential, start, calibration data and
-attribution $\alpha$, as functions of the cumulative budget.}
-\label{fig:sym}
+\includegraphics[width=\linewidth]{fig5_share_vs_budget}
+\caption{Grenoble from its 2026 network: all-trip share against cumulative budget, ours (converted to all trips) with
+each cost model and FORBAC for three attributions $\alpha$ (\texteuro/m in the legend).}
+\label{fig:budget}
 \end{minipage}\hfill
 \begin{minipage}[b]{0.485\textwidth}\centering
-\includegraphics[width=\linewidth]{fig7_crossing_vs_alpha}
-\caption{Symmetric comparison for every attribution $\alpha$: budget at which the lane-length model overtakes ours,
-budget at which ours reaches 90\,\% of its gain, and budgets for +2.5 points.}
-\label{fig:cross}
+\includegraphics[width=\linewidth]{fig7_budget_for_2p5}
+\caption{Budget for +2.5 points of all-trip share from 2026 (M\texteuro): ours with each cost model, FORBAC for three
+attributions.}
+\label{fig:bud}
 \end{minipage}
 \end{figure}
 
-\subsection{Symmetric comparison}
-Under rules R1--R5 (Fig.~\ref{fig:sym}), the network model remains the cheaper way to raise the share: +2.5 points
-cost \SymOursTwoSeventeen, \SymOursTwoTwentyOne\ and \SymOursTwoTwentyFive\MEUR\ for $\alpha=0.17$, 0.21 and 0.25, against
-\SymFoTwoSeventeen, \SymFoTwoTwentyOne\ and \SymFoTwoTwentyFive\MEUR\ for the lane-length model, i.e.\
-\SymRatioSeventeen\ to \SymRatioTwentyFive\ times less. Both models predict nearly the same share once the network is
-complete: \SymOursCompleteSeventeen, \SymOursCompleteTwentyOne\ and \SymOursCompleteTwentyFive\,\% for ours against
-\SymFoAtDoneSeventeen, \SymFoAtDoneTwentyOne\ and \SymFoAtDoneTwentyFive\,\% for the lane-length model with the same
-\BDone\MEUR. Calibrated on the same history, they therefore agree on what the complete network delivers and differ on
-the path to it: ours obtains its gains first, by connecting the low-stress islands, the lane-length model at a constant
-rate. The lane-length model overtakes ours only at \SymCrossSeventeen, \SymCrossTwentyOne\ and \SymCrossTwentyFive\MEUR, and,
-for any $\alpha$ between 0.10 and 0.60, between \CrossAlphaMin\ and \CrossAlphaMax\MEUR\ (Fig.~\ref{fig:cross}), i.e.\ around
-the budget that completes the network, after ours has delivered 90\,\% of its gain (\NinetyMin--\NinetyMax\MEUR). Its
-further gains come from lanes added to a network that is already low-stress; Grenoble's 2017--2022 history, on which
-both models are calibrated, contains no such situation, so these gains are an extrapolation of the model's form rather
-than an estimate.
+\subsection{Budget--share curves}
+Our model rises steeply for the first millions, because connecting the existing low-stress islands is short and
+raises $C$ a lot, while FORBAC grows at a constant rate per kilometre ($k=\KFoSeventeen$, \KFoTwentyOne\ and
+\KFoTwentyFive$\times10^{-3}$\,km$^{-1}$ for $\alpha=0.17$, 0.21 and 0.25; Fig.~\ref{fig:budget}). +2.5 points of
+all-trip share cost \BudA\MEUR\ with cost model A and \BudBfour, \BudBsix\ and \BudBeleven\MEUR\ with $\lambda=400$, 636
+and 1\,180\,\texteuro/m, against \FoBudSeventeen, \FoBudTwentyOne\ and \FoBudTwentyFive\MEUR\ for FORBAC
+(Fig.~\ref{fig:bud}). With the central price of a two-way track, our plan is thus \RatioBsixTwentyFive\ to
+\RatioBsixSeventeen\ times cheaper, against \RatioATwentyFive\ to \RatioASeventeen\ times with model A: part of the
+earlier margin came from the low prices assumed for LTS~2 streets, but most of it remains when every metre costs
+the same, and even at 1\,180\,\texteuro/m (\RatioBelevenTwentyFive\ to \RatioBelevenSeventeen\ times). The advantage
+therefore comes from where the plan builds (connecting the low-stress network first) rather than from cheaper
+upgrades.
+
+With large budgets FORBAC ends higher. Ours stops at \ShareComplete\,\% once the network is complete, whereas FORBAC
+keeps rising towards 50\,\%; it overtakes ours for good after \CrossASeventeen, \CrossATwentyOne\ and
+\CrossATwentyFive\MEUR\ with model A ($\alpha=0.17$, 0.21, 0.25) and after \CrossBsixSeventeen, \CrossBsixTwentyOne\
+and \CrossBsixTwentyFive\MEUR\ at 636\,\texteuro/m. This comes from the structure of the models rather than from data:
+$I$ stops growing when every street is low-stress, whereas $u$ is unbounded and each kilometre has the same effect
+wherever it is built, including on streets that are already calm; and the two ceilings differ
+($\approx$\CeilA\ against 50\,\%). Neither ceiling is observed: the highest all-trip share in the \NSurveys\ EMC$^2$ surveys is
+\EmcMax\,\%, so the shares at which the curves cross are extrapolations for both models.
 
 \subsection{Limitations}
 Both models describe associations, not causal effects. The LTS is inferred from OpenStreetMap tags, which rarely
-record traffic volumes or intersection design. The conversion to all trips rests on one survey per city. The
-symmetric slope $b_\alpha$ is calibrated on a five-year change of the index ($\Delta I=0.056$), part of which may reflect
-more complete mapping (the network length grew by 7\,\% in OpenStreetMap); the two models also price infrastructure
-differently (MLCC unit costs per LTS level against a flat 400\,\texteuro/m). The Paris reference share (11\,\% of trips in
+record traffic volumes or intersection design. The conversion to all trips rests on one survey per city. A single price per
+metre ignores cheaper treatments (traffic calming of an LTS~2 street, painted lanes) and the actual intervention of
+each street; pricing interventions, checking the LTS they reach and letting the plan choose among them is left for
+future work, as is pricing FORBAC's lanes with the same platform (a one-way track costs 590\,\texteuro/m per side,
+above the 400\,\texteuro/m used here). MLCC chooses its streets by length, not by cost. The Paris reference share (11\,\% of trips in
 2023) comes from a GPS-trace study; applying Eq.~(\ref{eq:conv}) to Paris's census share (\ParisCommute\,\%) gives
-\ParisAllConv\,\%, which suggests that the Paris calibration of the lane-length model may not be on the same scale as
+\ParisAllConv\,\%, which suggests that the Paris calibration of FORBAC may not be on the same scale as
 household surveys.
 
 % =====================================================================================================
@@ -400,6 +375,10 @@ connectivity. Report 11-19, Mineta Transportation Institute, San Jos\'e.
 
 \bibitem[Papke and Wooldridge(1996)]{papke1996}Papke, L.E., Wooldridge, J.M., 1996. Econometric methods for fractional
 response variables with an application to 401(k) plan participation rates. Journal of Applied Econometrics 11, 619--632.
+
+\bibitem[R\'eseau v\'elo et marche(2025)]{rvm2025}R\'eseau v\'elo et marche, 2025. Plateforme des co\^uts:
+am\'enagements cyclables (updated 26 September 2025).
+https://reseau-velo-marche.org/plateforme-des-couts/amenagements/amenagements-cyclables/ (accessed 29 November 2026).
 \end{thebibliography}
 
 \end{document}

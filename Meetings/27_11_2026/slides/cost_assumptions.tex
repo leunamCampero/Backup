@@ -1,0 +1,107 @@
+% =====================================================================================================
+%  Meeting 27/11/2026 -- extra slide: unit costs of the two models
+%  Figures:  ../figures/*.pdf     numbers: cost_values.tex
+%  All three are written by ../notebook/make_figures.ipynb: run it, then compile this file with
+%  latexmk -pdf cost_assumptions.tex   (or pdflatex twice)
+% =====================================================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\graphicspath{{../figures/}}
+
+
+% ---- colours (same as the figures) ------------------------------------------------------------------
+\definecolor{ours}{HTML}{2A78D6}
+\definecolor{fo}{HTML}{EB6834}
+\definecolor{emc}{HTML}{1BAF7A}
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{soft}{HTML}{EEF4FC}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=ours}
+\setbeamercolor{block title}{bg=ours,fg=white}
+\setbeamercolor{block body}{bg=soft}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{}
+
+\tikzset{
+  box/.style={draw=#1, line width=1pt, rounded corners=4pt, fill=white, text width=2.85cm, minimum height=2.3cm,
+              align=left, font=\small},
+  num/.style={circle, fill=#1, text=white, font=\bfseries, minimum size=0.65cm},
+  arr/.style={-{Stealth[length=3mm]}, line width=1pt, ink2}}
+\usetikzlibrary{calc}
+
+\newcommand{\MEUR}{\,M\euro}
+\newcommand{\pp}{\,pp}
+\newcommand{\Ours}[1]{\textcolor{ours}{\textbf{#1}}}
+\newcommand{\Fo}[1]{\textcolor{fo}{\textbf{#1}}}
+\newcommand{\Emc}[1]{\textcolor{emc}{\textbf{#1}}}
+
+\tikzset{reason/.style={draw=#1, line width=1pt, rounded corners=4pt, fill=white, text width=4.0cm,
+                        minimum height=3.6cm, align=left, font=\small, anchor=north}}
+
+\input{cost_values.tex}
+\begin{document}
+
+\begin{frame}{The unit costs of the two models}
+  \begin{columns}[t]
+    \begin{column}{0.52\textwidth}
+      \begin{block}{Ours: upgrade a street to LTS 1}
+        \footnotesize
+        \renewcommand{\arraystretch}{1.1}
+        \begin{tabular}{@{}lrrr@{}}
+          street before & \euro/m & km & M\euro \\
+          \midrule
+          LTS 2 (calm, mixed traffic) & \CostTwo & \KmTwo & \MeurTwo \\
+          LTS 3 & \CostThree & \KmThree & \MeurThree \\
+          LTS 4 & \CostFour & \KmFour & \MeurFour \\
+          LTS 5 (car road, no facility) & \CostFive & \KmFive & \MeurFive \\
+          \midrule
+          \textbf{all, Grenoble 2026} & \textbf{\CostAvg} & \textbf{\KmTotal} & \textbf{\MeurTotal} \\
+        \end{tabular}\\[3pt]
+        The price depends on how stressful the street is today; MLCC chooses which streets and in which order.
+        Every street is LTS~1 after \BDone\MEUR.\\[2pt]
+        \scriptsize Source: \texttt{cyclelts/optimization.py}, ``inspired by 2023 French public-works prices''.
+      \end{block}
+    \end{column}
+    \begin{column}{0.45\textwidth}
+      \begin{block}{Lane length: build a lane}
+        \footnotesize
+        \renewcommand{\arraystretch}{1.1}
+        \begin{tabular}{@{}lr@{}}
+          colleagues' scenario & \euro/m \\
+          \midrule
+          conservative & 582 \\
+          \textbf{intermediate} (all our comparisons) & \textbf{400} \\
+          optimistic & 350 \\
+        \end{tabular}\\[3pt]
+        One price for every metre of \emph{piste} or \emph{bande}, wherever it is built, counted per side of the
+        street: 1\MEUR\ = \KmPerMeur\,km of lane at 400\,\euro/m.\\[2pt]
+        \scriptsize Source: colleagues' lane-length model document.
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vspace{0.1em}
+%  \footnotesize
+%  \textbf{What this changes.} Most of our upgrades are calm LTS~2 streets at \CostTwo\,\euro/m, so our average is
+%  \CostAvg\,\euro/m against 400. Pricing our plan at 400\,\euro/m too: +2.5 points still cost
+%  \RatioFlatSeventeen--\RatioFlatTwentyFive\ times less than with the lane-length model
+%  (\RatioSeventeen--\RatioTwentyFive\ with our own prices), but the network then costs \BDoneFlat\ instead of
+%  \BDone\MEUR, and the lane-length model overtakes after $\approx$\CrossFlatSeventeen--\CrossFlatTwentyFive\MEUR.
+\end{frame}
+
+\end{document}

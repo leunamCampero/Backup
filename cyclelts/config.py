@@ -58,6 +58,7 @@ AMENAGEMENTS_DIR = DATA_DIR / "amenagements_cyclables"
 ALL_PURPOSES_DIR = RESULTS_DIR / "commute_to_all_purposes"
 FAIR_COMPARISON_DIR = RESULTS_DIR / "fair_comparison_all_purposes"
 LONG_RUN_DIR = RESULTS_DIR / "long_run_comparison"          # step 6d: long run and symmetric comparison
+UNIFORM_COST_DIR = RESULTS_DIR / "uniform_cost_scenarios"      # step 6e: cost by target LTS (one price per metre)
 
 # Every figure of every notebook, one sub-folder per notebook (see cyclelts/figures.py)
 FIGURES_DIR = RESULTS_DIR / "figures"
