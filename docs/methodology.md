@@ -109,6 +109,13 @@ that were not piste/bande before).
 * Comparison on budget (M€) → all-purpose share from the same 2026 start (13.58 %); lookup tables saved for
   backcasting in `results/fair_comparison_all_purposes/`.
 
+## 4b. GA vs MLCC with the cost by target LTS
+
+Every upgrade priced 636 €/m (two-way cycle track). For 5, 12.4 and 25 M€ the GA of step 4 (30 plans × 30
+generations) is run started from the MLCC plan and without it. Started from MLCC it never finds a better plan;
+alone it reaches 14.4 / 14.7 / 16.1 % of all trips against 16.4 / 18.2 / 19.7 % for MLCC, with a largest LTS 1
+component of 70 / 77 / 116 km against 126 / 178 / 223 km.
+
 ## 6d. Long run and symmetric comparison
 
 * **MLCC to the complete network.** The step-5 lookup is continued from its checkpoint (same step, 0.04 M€) up to

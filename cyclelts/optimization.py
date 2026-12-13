@@ -388,3 +388,60 @@ def mlcc_lookup(problem, budget_grid, H_start=None, rows=None, start_idx=1, spen
                   f'normalized length {rows[-1]["normalized_network_length"]:.5f}; '
                   f'weighted LCC {rows[-1]["weighted_lcc_normalized"]:.5f}', flush=True)
     return rows, H
+
+
+# ---------------------------------------------------------------------------
+# Step 4b: GA vs MLCC with one price per metre (cost by target LTS)
+# ---------------------------------------------------------------------------
+def ga_vs_mlcc_uniform(eur_per_m, budget_eur, seeded, population_size=30, n_generations=30, random_seed=42):
+    """MLCC and GA on Grenoble 2026 with every upgrade priced ``eur_per_m`` per metre.
+
+    ``seeded=True`` puts the MLCC plan in the first GA generation (as in step 4, so the GA can never do worse);
+    ``seeded=False`` starts the GA from random plans only (plus the empty plan). Importable, so that several
+    runs can be executed in parallel processes. Returns ``(summary dict, GA history DataFrame)``.
+    """
+    from . import config
+    from .mode_share import GRENOBLE_MODEL
+    G = config.grenoble_graph(2026)
+    problem = UpgradeProblem(G, {1: 0.0, 2: eur_per_m, 3: eur_per_m, 4: eur_per_m, 5: eur_per_m}, GRENOBLE_MODEL)
+    mlcc, H, _ = problem.run_mlcc(G, budget_eur)
+    m_mlcc = GRENOBLE_MODEL.metrics_and_share(H)
+    seed = mlcc if seeded else np.zeros(len(problem.gene_edges), dtype=bool)
+    best, hist = problem.run_ga(budget_eur, seed, population_size=population_size, n_generations=n_generations,
+                                crossover_rate=0.85, mutation_rate=0.02, elite_size=2, tournament_size=3,
+                                random_seed=random_seed, verbose=False)
+    m_ga = GRENOBLE_MODEL.metrics_and_share(problem.to_graph(best))
+    summary = dict(eur_per_m=eur_per_m, budget_eur=budget_eur, seeded=seeded,
+                   mlcc_share=m_mlcc["predicted_share_percent"], mlcc_spent=problem.chromosome_cost(mlcc),
+                   mlcc_lcc1_km=m_mlcc["lcc_lts1_km"], mlcc_edges=int(mlcc.sum()),
+                   ga_share=m_ga["predicted_share_percent"], ga_spent=problem.chromosome_cost(best),
+                   ga_lcc1_km=m_ga["lcc_lts1_km"], ga_edges=int(np.asarray(best).sum()),
+                   ga_same_as_mlcc=bool(np.array_equal(np.asarray(best, bool), mlcc)),
+                   evaluations=problem.ga_fitness_evaluations)
+    hist = hist.assign(eur_per_m=eur_per_m, budget_eur=budget_eur, seeded=seeded)
+    return summary, hist
+
+
+def ga_vs_mlcc_costs(budget_eur, seeded, costs=None, population_size=30, n_generations=30, random_seed=42):
+    """As :func:`ga_vs_mlcc_uniform`, but with a cost table by initial LTS (default: ``COSTS_LOOKUP``, cost A)."""
+    from . import config
+    from .mode_share import GRENOBLE_MODEL
+    costs = dict(COSTS_LOOKUP if costs is None else costs)
+    G = config.grenoble_graph(2026)
+    problem = UpgradeProblem(G, costs, GRENOBLE_MODEL)
+    mlcc, H, _ = problem.run_mlcc(G, budget_eur)
+    m_mlcc = GRENOBLE_MODEL.metrics_and_share(H)
+    seed = mlcc if seeded else np.zeros(len(problem.gene_edges), dtype=bool)
+    best, hist = problem.run_ga(budget_eur, seed, population_size=population_size, n_generations=n_generations,
+                                crossover_rate=0.85, mutation_rate=0.02, elite_size=2, tournament_size=3,
+                                random_seed=random_seed, verbose=False)
+    m_ga = GRENOBLE_MODEL.metrics_and_share(problem.to_graph(best))
+    summary = dict(budget_eur=budget_eur, seeded=seeded,
+                   mlcc_share=m_mlcc["predicted_share_percent"], mlcc_spent=problem.chromosome_cost(mlcc),
+                   mlcc_lcc1_km=m_mlcc["lcc_lts1_km"], mlcc_edges=int(mlcc.sum()),
+                   ga_share=m_ga["predicted_share_percent"], ga_spent=problem.chromosome_cost(best),
+                   ga_lcc1_km=m_ga["lcc_lts1_km"], ga_edges=int(np.asarray(best).sum()),
+                   ga_same_as_mlcc=bool(np.array_equal(np.asarray(best, bool), mlcc)),
+                   evaluations=problem.ga_fitness_evaluations)
+    hist = hist.assign(budget_eur=budget_eur, seeded=seeded)
+    return summary, hist

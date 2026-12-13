@@ -1,6 +1,12 @@
 # Meeting 30/11/2026 — cost by target LTS: one price per metre
 
-**Slides:** [`slides/meeting_30_11_2026.pdf`](slides/meeting_30_11_2026.pdf).
+**Slides:** [`slides/meeting_30_11_2026.pdf`](slides/meeting_30_11_2026.pdf) (full, 22 slides).
+**Short version to share** (12 slides, for readers new to the idea):
+[`slides/meeting_30_11_2026_short.pdf`](slides/meeting_30_11_2026_short.pdf). Method first (LTS, largest connected
+component, mode-share model, the budget-constrained investment problem and its lookup table), then two results.
+It uses the **cost by current → goal LTS** (200 / 415 / 590 / 750 €/m, the one retained), ours converted to all trips
+with **no α**, against FORBAC for α = 0.17 / 0.21 / 0.25. Build: `python notebook/make_short_figures.py`, then
+`pdflatex slides/meeting_30_11_2026_short.tex` (twice). The one-price-per-metre analysis below was not retained.
 
 ## Question
 
@@ -19,8 +25,20 @@ LTS is one price per metre λ. Does MLCC keep its advantage?
   budget for +2.5 points. Ours = commuting model **converted to all trips** (no α); FORBAC for α = 0.17 / 0.21 /
   0.25, k calibrated on Grenoble 2017–2022, 400 €/m per metre of lane per side.
 
+The deck (22 slides) follows six steps, each with a worked example or a "how to read" note:
+
+1. **Cost rule** (slides 4–6): old rule (by initial LTS) vs new rule (by **target** LTS, one price per metre),
+   with a 100 m example and a side-by-side table.
+2. **Price λ** (slide 7): French platform prices.
+3. **MLCC re-run** (slides 8–10): why the order cannot change, the first 57 upgrades as an example, LCC₁ vs budget.
+4. **Genetic algorithm** (slides 11–13): with the new cost the GA of step 04 still does not beat MLCC (step
+   `notebooks/04b_ga_vs_mlcc_uniform_cost.ipynb`, 5 / 12.4 / 25 M€ at 636 €/m). Started from MLCC it never
+   improves it; alone it stays 2–4 points of all trips below.
+5. **Share models** (slides 14–16): ours (no α) and FORBAC (α = 0.17 / 0.21 / 0.25, with a +2.5 pp example).
+6. **Budgets** (slides 17–19): first 40 M€, budget for +2.5 points, large budgets; slide 20 sums up every comparison.
+
 ## Rebuild
 
-1. If needed, re-run `notebooks/06e_uniform_cost_scenarios.ipynb` (≈ 15 min, writes `results/uniform_cost_scenarios/`).
-2. Run `notebook/make_figures.ipynb` (10 s): five figures in `figures/`, numbers in `slides/values.tex`.
+1. If needed, re-run `notebooks/06e_uniform_cost_scenarios.ipynb` (≈ 15 min) and `notebooks/04b_ga_vs_mlcc_uniform_cost.ipynb` (≈ 45 min).
+2. Run `notebook/make_figures.ipynb` (10 s): six figures in `figures/`, numbers in `slides/values.tex`.
 3. In `slides/`: `latexmk -pdf meeting_30_11_2026.tex`.

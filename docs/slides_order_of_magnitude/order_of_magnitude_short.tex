@@ -1,0 +1,268 @@
+% =====================================================================================================
+%  SHORT version, in simple words: is our bike-share prediction of the right order of magnitude?
+%  (notebook 06). Figures: figures_simple/*.pdf, drawn by simple_figures.ipynb (same folder).
+%  Compile with pdflatex (twice). The detailed version is order_of_magnitude_slides.tex.
+% =====================================================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\graphicspath{{figures_simple/}}
+
+\newcommand{\MEUR}{M\euro}
+\definecolor{fo}{RGB}{230,110,0}
+
+\title[Order of magnitude -- short]{Is our predicted bike-share gain realistic?}
+\subtitle{Our network model vs a simple ``km of cycle lanes'' model -- Grenoble}
+\author[Notebook 06]{Short summary of notebook 06}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{The question in one sentence}
+  \begin{block}{}
+    \large Our model says that with a few million euros, well placed, Grenoble's bike share can rise by several
+    points. \textbf{Is that believable?}
+  \end{block}
+  \vspace{1em}
+  To check it, we compare it with the FORBAC project model, which says:
+  \begin{center}
+    \emph{``the more km of cycle lanes you build, the more people cycle''.}
+  \end{center}
+  If both models give answers of the \textbf{same order of magnitude} (same ``size'', e.g.\ 10 vs 30, not 1 vs 1000),
+  our results are plausible.
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{Two ways to predict cycling}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{block}{LTS model}
+        \begin{itemize}
+          \item Looks at \textbf{every street} and gives it a stress level, from LTS 1 (a child can ride)
+                to LTS 4 (only for confident cyclists).
+          \item Counts how many km you can ride \textbf{without stress} and how \textbf{connected} they are.
+          \item The plan \textbf{MLCC} chooses which streets to improve: first those that \textbf{link}
+                existing calm areas.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{exampleblock}{Forbac' model (``first-order'' model)}
+        \begin{itemize}
+          \item Only counts the \textbf{km of cycle lanes}: \emph{pistes} (separated tracks) +
+                \emph{bandes} (painted lanes).
+          \item Every km has the \textbf{same effect}, wherever it is built.
+          \item Calibrated on what happened in \textbf{Paris} 2018--2023.
+        \end{itemize}
+      \end{exampleblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{FORBAC' model}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\linewidth]{s1_first_order_model}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \small
+      \[ P(u) = P_0 + (P^\infty - P_0)\,(1 - e^{-k\,u}) \]
+      \begin{itemize}
+        \item $P_0$: bike share \textbf{today} (22.8\,\% in 2026).
+        \item $P^\infty$: the \textbf{maximum} share one could ever reach (the ``potential'', here 50\,\%).
+        \item $u$: \textbf{new km} of lanes.
+        \item $k$: \textbf{efficiency} of one km. Each new km closes a fraction $k$ of the gap
+              $P^\infty - P_0$.
+      \end{itemize}
+      For Grenoble $k \approx 0.0024$ per km: one km closes 0.24\,\% of the gap.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{Units of $k$: ``per metre'' or ``per km''}
+  $k\cdot u$ must be a pure number (it goes in an exponential), so $k$ has the unit \textbf{1 / length}:
+  \begin{itemize}
+    \item if $u$ is in \textbf{metres}, $k$ is in \textbf{1/m} (``per metre''),
+    \item if $u$ is in \textbf{km}, $k$ is in \textbf{1/km} -- the same value multiplied by 1000.
+  \end{itemize}
+  \vspace{0.5em}
+  \begin{center}
+    \begin{tabular}{@{}lll@{}}
+      \toprule
+      & per metre (1/m) & per km (1/km) \\ \midrule
+      Paris (FORBAC) & $2.3\times10^{-7}$ & 0.00023 \\
+      Grenoble (LTS) & $2.4\times10^{-6}$ & 0.0024 \\ \bottomrule
+    \end{tabular}
+  \end{center}
+  \vspace{0.5em}
+  Grenoble's $k$ is about \textbf{10 times larger} than Paris's: one km of lane is a bigger part of a small network
+  (Grenoble has $\approx$ 100 km of lanes, Paris $\approx$ 500 km).
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{What is $\alpha$?}
+  Cycling did not grow \textbf{only} because of new lanes. It also grew because of e-bikes, Covid, fuel prices,
+  parking rules, low-emission zones, fashion\dots
+  \vspace{0.5em}
+  \begin{block}{$\alpha$ = the part of the growth of cycling that is due to the cycle infrastructure}
+    $\alpha = 0.21$ means: of every 10 new cyclists, about 2 came because of the lanes and 8 for other reasons.
+  \end{block}
+  \vspace{0.5em}
+  When $k$ was calibrated on Paris (3\,\% $\to$ 11\,\%), they give the lanes only the part $\alpha$ of
+  these 8 points. So a small $\alpha$ gives a small $k$, and a small predicted effect of new lanes.
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{The three scenarios}
+  Usually $\alpha$ and $P^\infty$ have to be estimated, so FORBAC uses three sets of values
+  (\texttt{bicycle\_model.tex}, table ``Sensibilité des coûts d'abattement''):
+  \vspace{0.5em}
+  \begin{center}
+    \begin{tabular}{@{}lccc@{}}
+      \toprule
+      Scenario & $\alpha$ (part due to lanes) & $P^\infty$ (potential) & lane cost $c^d$ \\ \midrule
+      \textbf{Conservative} (pessimistic) & 0.17 & 14\,\% & 582\,\euro/m \\
+      \textbf{Intermediate} & 0.21 & 35\,\% & 400\,\euro/m \\
+      \textbf{Optimistic} & 0.25 & 50\,\% & 350\,\euro/m \\ \bottomrule
+    \end{tabular}
+  \end{center}
+  \small
+  \begin{itemize}
+    \item $\alpha$: from the study \emph{``How to create a sustainable growth in bicycle traffic? The case of Paris''}.
+    \item $P^\infty$: extreme values of the ADEME scenarios \emph{``Contribution du développement de la marche et du
+          vélo à la décarbonation''}.
+    \item The Conservative potential (14\,\%) is \textbf{already below} Grenoble's share (22.7\,\% in 2022), so it
+          cannot be used for Grenoble. We use $P^\infty = 50\,\%$ and 400\,\euro/m, as the FORBAC'S model advised.
+  \end{itemize}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{The data used to calibrate $k$}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\linewidth]{s2_grenoble_paris}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \small
+      \textbf{Grenoble}: share from the census (INSEE); km of lanes measured on our OpenStreetMap networks.\\[0.3em]
+      \textbf{Paris}: colleagues' document (comparison with the LAET study): 386 $\to$ 516 km, 3\,\% $\to$ 11\,\%.\\[0.3em]
+      The \textbf{+34\,\%} is the growth of the \textbf{lane network} (516 / 386 = 1.34),
+      \textbf{not} of the bike share, which was multiplied by 3.7. Paris added 130 km, a third of what it had.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{From Paris to Grenoble: the $\rho$ rule}
+  The colleagues' idea: two cities that reached the \textbf{same bike share} from zero made the
+  \textbf{same ``effort''} $k\times u$. So
+  \[ k^{Grenoble}\cdot u^{Grenoble} = k^{Paris}\cdot u^{Paris}
+     \quad\Longrightarrow\quad
+     k^{Grenoble} = \rho\cdot k^{Paris},\qquad \rho = \frac{u^{Paris}}{u^{Grenoble}} \]
+  with $u$ = km of pistes + bandes when both cities had the same share.
+  \vspace{0.5em}
+  \begin{itemize}
+    \item Paris had 11\,\% in 2023 with 516 km. Grenoble had 11\,\% around 2010 with $\approx$ 58 km
+          $\Rightarrow \rho \approx 9$.
+    \item Two other ways of computing it (using every year 2017--2022, or Grenoble's own growth) give
+          $\rho \approx 10$--11.
+  \end{itemize}
+  \vspace{0.3em}
+  $\Rightarrow$ \textbf{$k^{Grenoble} \approx 0.0020$--0.0025 per km}, about 10 times Paris's $k$.
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{Result 1 -- same money}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{s3_share_vs_budget}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{Black}: our model. Big jump with the first few \MEUR, because the first streets fixed
+              \textbf{connect} calm areas that were cut apart.
+        \item \textcolor{fo}{\textbf{Orange}}: FORBAC' model. Every km counts the same, so the share grows
+              slowly and regularly.
+        \item \textbf{Grey}: our model if it credited the lanes with the same small part $\alpha$ as the
+              FORBAC model.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{Result 2 -- how much money for +5 points?}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\linewidth]{s4_budget_for_5pp}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \small
+      To go from 22.8\,\% to 27.8\,\%:
+      \begin{itemize}
+        \item our model: \textbf{2.9\,\MEUR};
+        \item colleagues' model: \textbf{32--40\,\MEUR}, i.e.\ about \textbf{11--14 times more};
+        \item our model, harmonised: \textbf{11--30\,\MEUR}, i.e.\ only \textbf{1--4 times less} than the
+              colleagues' model.
+      \end{itemize}
+      (Light part of a bar = range of the estimates.)
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{Why the two models differ}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \includegraphics[width=\linewidth]{s5_credit_alpha}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \small
+      \textbf{1. Who gets the credit.} Our model, calibrated on 11 cities, gives the infrastructure
+      \textbf{53\,\%} of Grenoble's growth 2017--2022. The colleagues give it 17--25\,\%. The LAET study they
+      quote for Paris says $\approx$\textbf{50\,\%}, close to ours.
+      \vspace{0.5em}
+
+      \textbf{2. Where the km are built.} Our plan first builds the km that \textbf{close gaps} in the network:
+      the first km are about \textbf{20 times} more effective than an average km. The colleagues' model cannot see
+      this.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{Take-home messages}
+  \begin{enumerate}
+    \item Taken as they are, our model is about \textbf{10 times more optimistic} than the colleagues' model
+          (2.9 vs 32--40\,\MEUR\ for +5 points).
+    \item Most of this gap is a \textbf{choice of hypothesis}: which part of the growth is due to the
+          infrastructure ($\alpha$). With the same $\alpha$, the gap falls to \textbf{1--4 times}: the
+          \textbf{same order of magnitude}.
+    \item The rest of the gap is real information that only our model has: \textbf{connecting} the network
+          is worth much more than adding km anywhere.
+  \end{enumerate}
+  \vspace{0.5em}
+  \begin{alertblock}{Be careful}
+    \small Both models describe what happened \textbf{together} (association), not a proven cause.
+    Grenoble's lane length in 2010 is estimated (OpenStreetMap history starts in 2012).
+    If the 400\,\euro\ is per m$^2$ and not per metre, the colleagues' budgets double.
+  \end{alertblock}
+\end{frame}
+
+\end{document}

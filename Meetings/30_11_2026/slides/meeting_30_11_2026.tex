@@ -54,9 +54,11 @@
                         minimum height=3.6cm, align=left, font=\small, anchor=north}}
 
 \title{What if a cycle track costs the same everywhere?}
-\subtitle{MLCC with one price per metre (cost by target LTS), compared with FORBAC}
+\subtitle{MLCC with the cost decided by the \emph{target} LTS, compared with the genetic algorithm and with FORBAC}
 \author{Meeting of 30 November 2026}
 \date{}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \begin{document}
 
@@ -68,15 +70,15 @@
 \begin{frame}{The question, and the short answer}
   \textbf{Until now} an upgrade to LTS~1 was priced by the stress of the street \emph{before} the works:
   200\,\euro/m for an LTS~2 street \ldots\ 750\,\euro/m for an LTS~5 road (average \AvgA\,\euro/m).\\[3pt]
-  \textbf{Suggestion:} in practice the price depends on what is \emph{built}. A cycle track costs the same on a street
-  with a painted lane or with nothing. MLCC always builds LTS~1 $\Rightarrow$ \textbf{one price per metre}, $\lambda$.
-  \vspace{0.6em}
+  \textbf{Reviewer's suggestion:} the price depends on what is \emph{built}. A cycle track costs the same on a
+  street with a painted lane or with nothing. MLCC always builds LTS~1 $\Rightarrow$ \textbf{one price per metre}, $\lambda$.
+  \vspace{0.5em}
   \begin{block}{Short answer}
     \begin{enumerate}
-      \item MLCC buys the \textbf{same streets in the same order}: it never looked at the prices, they only decide
-            where the money runs out.
+      \item MLCC buys the \textbf{same streets in the same order}; the price only decides where the money runs out.
       \item The complete network costs more: \Ours{\BDoneBsix\MEUR} at 636\,\euro/m instead of \BDoneA\MEUR.
-      \item +2.5 points of all trips: \Ours{\BudBsix\MEUR} instead of \BudA\MEUR; FORBAC needs
+      \item The genetic algorithm still does \textbf{not} beat MLCC with the new cost.
+      \item +2.5 points of all trips: \Ours{\BudBsix\MEUR} (old cost: \BudA\MEUR); FORBAC needs
             \Fo{\FoBudTwentyFive--\FoBudSeventeen\MEUR}. Ours is still \textbf{\RatioBsixTwentyFive\ to
             \RatioBsixSeventeen\ times cheaper}.
     \end{enumerate}
@@ -85,25 +87,99 @@
 \end{frame}
 
 % =====================================================================================================
-\begin{frame}{Two cost models}
+\begin{frame}{The six steps of this meeting}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}rL{0.40\textwidth}L{0.46\textwidth}@{}}
+    \toprule
+    & \textbf{step} & \textbf{what we compare} \\
+    \midrule
+    1 & Change the cost rule & old (by \emph{initial} LTS) vs new (by \emph{target} LTS) \\
+    2 & Choose the price $\lambda$ & French prices: 400 / \textbf{636} / 1\,180\,\euro/m \\
+    3 & Re-run MLCC with the new cost & which streets, in which order, at what total price \\
+    4 & Check MLCC against the genetic algorithm & MLCC vs GA started from MLCC vs GA alone \\
+    5 & Turn each plan into a mode share & \Ours{ours} (connectivity) vs \Fo{FORBAC} (km of lanes) \\
+    6 & Compare budgets & first 40\MEUR, +2.5 points, large budgets \\
+    \bottomrule
+  \end{tabular}\\[8pt]
+  \small Every result uses the \textbf{new} cost rule. The old one appears only to show what changed.
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 1 · Old rule: price set by the street \emph{before} the works}
   \begin{columns}[c]
-    \begin{column}{0.56\textwidth}
-      \includegraphics[width=\linewidth]{fig1_cost_models}
+    \begin{column}{0.48\textwidth}
+      \centering $c_e = \ell_e \times \lambda_{s_e}$\\[3pt]
+      \raggedright\small $\ell_e$ = length of street $e$, \ $s_e$ = its LTS \emph{today}\\[6pt]
+      \centering
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        LTS today & \euro\ per metre \\
+        \midrule
+        2 (almost calm) & 200 \\
+        3 & 415 \\
+        4 & 590 \\
+        5 (busy road) & 750 \\
+        \bottomrule
+      \end{tabular}
     \end{column}
-    \begin{column}{0.42\textwidth}
-      \textbf{A · by initial LTS} (until now)\\
-      $c_e = \ell_e\,\lambda_{s_e}$, \ $\lambda_s$ = 200 / 415 / 590 / 750\,\euro/m\\[6pt]
-      \textbf{B · by target LTS} (suggested)\\
-      $c_e = \ell_e\,\lambda$, \ one $\lambda$ for every street\\[6pt]
-      \small LTS measures the \emph{stress} of cycling, not the \emph{works}. In A, \ShareLtsTwo\,\% of the
-      upgrades (\KmLtsTwo\ of the \KmUp\,km) are LTS~2 streets at 200\,\euro/m, the cheapest price: A may
-      underestimate their cost.
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Example: two streets of 100\,m}
+        LTS~2 street: $100 \times 200$ = \textbf{20\,000\,\euro}\\
+        LTS~5 road: \ $100 \times 750$ = \textbf{75\,000\,\euro}
+      \end{block}
+      \vspace{0.3em}
+      \small \textbf{Problem:} \ShareLtsTwo\,\% of the MLCC upgrades (\KmLtsTwo\ of \KmUp\,km) are LTS~2 streets,
+      so most of the network was bought at the \emph{cheapest} price. But LTS measures the \emph{stress} of
+      cycling, not the \emph{works} needed to remove it.
     \end{column}
   \end{columns}
 \end{frame}
 
 % =====================================================================================================
-\begin{frame}{Calibrating $\lambda$ on French prices}
+\begin{frame}{Step 1 · The new cost rule: price set by what is \emph{built}}
+  \begin{columns}[c]
+    \begin{column}{0.54\textwidth}
+      \includegraphics[width=\linewidth]{fig1_cost_models}\\[2pt]
+      \scriptsize Bars: old price for each LTS today (in white: km of the MLCC plan at that LTS).
+      Lines: the new price, the same for every street.
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Rule}
+        The price depends on the \textbf{target} LTS. MLCC always targets LTS~1, so
+        \textbf{every metre costs the same}:\\[3pt]
+        \centering $c_e = \ell_e \times \lambda$
+      \end{block}
+      \begin{block}{Same example, $\lambda$ = 636\,\euro/m}
+        LTS~2 street: $100 \times 636$ = \textbf{63\,600\,\euro}\\
+        LTS~5 road: \ $100 \times 636$ = \textbf{63\,600\,\euro}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 1 · Old and new rule side by side}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    & \textbf{old} (until 27/11) & \textbf{new} (from 30/11) \\
+    \midrule
+    price decided by & LTS \emph{before} the works & LTS \emph{after} the works (always 1) \\
+    1\,m of LTS~2 street & 200\,\euro & $\lambda$ = 636\,\euro\ (400 and 1\,180 as tests) \\
+    1\,m of LTS~5 road & 750\,\euro & $\lambda$, the same \\
+    average over the MLCC plan & \AvgA\,\euro/m & 636\,\euro/m \\
+    streets chosen by MLCC & by length and stress & \textbf{the same streets, same order} (step 3) \\
+    complete network (\KmUp\,km) & \BDoneA\MEUR & \BDoneBsix\MEUR \\
+    FORBAC (lanes) & 400\,\euro/m per side & 400\,\euro/m per side (unchanged) \\
+    \bottomrule
+  \end{tabular}\\[10pt]
+  \small On average the new rule makes our network about \textbf{2.7 times more expensive}
+  (636 / \AvgA). The question of this meeting: does MLCC keep its advantage after this?
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 2 · Choosing $\lambda$ from French prices}
   \textbf{Réseau vélo et marche}, \emph{Plateforme des coûts — aménagements cyclables} (2023 prices, \euro~HT,
   page updated 26/09/2025)
   \vspace{0.4em}
@@ -124,100 +200,267 @@
       \end{tabular}
     \end{column}
     \begin{column}{0.42\textwidth}
-      \begin{block}{Three values of $\lambda$ for scenario B}
+      \begin{block}{Three values of $\lambda$}
         \small
-        \textbf{636\,\euro/m}: one two-way track per street (central)\\[2pt]
-        \textbf{400\,\euro/m}: sensitivity, the price FORBAC uses per metre of lane\\[2pt]
+        \textbf{636\,\euro/m}: one two-way track per street (\textbf{central})\\[2pt]
+        \textbf{400\,\euro/m}: the price FORBAC uses (sensitivity)\\[2pt]
         \textbf{1\,180\,\euro/m}: a one-way track on each side ($2\times590$), upper bound
       \end{block}
-      \scriptsize MLCC only targets LTS~1: one price is enough.
+      \scriptsize A separated track is what reliably gives LTS~1; painted lanes and \emph{chaucidou} usually do not.
     \end{column}
   \end{columns}
 \end{frame}
 
 % =====================================================================================================
-\begin{frame}{MLCC re-run: same streets, same order, different price tag}
+\begin{frame}{Step 3 · How MLCC builds its plan (reminder)}
+  \small
+  MLCC turns streets into LTS~1 one at a time, in this order:
+  \begin{enumerate}
+    \item \textbf{Connect the LTS~1 islands}: while there are two or more, upgrade the shortest
+          \emph{physical} path between the two longest pieces.
+    \item \textbf{Expand outward} for $\gamma$ = 2, 3, 4, 5: take the longest connected piece with LTS $\le\gamma$,
+          connect it by the shortest path, upgrade its streets by distance from the connection point.
+    \item \textbf{Stop} at the first street that does not fit in the budget.
+  \end{enumerate}
+  \vspace{0.3em}
+  \begin{block}{Why the cost cannot change the order}
+    Steps 1--2 use only \textbf{lengths and stress levels}. The cost enters only step 3.\\[2pt]
+    $\Rightarrow$ with any cost rule MLCC produces the same list of \NUp\ upgrades (\KmUp\,km).
+    The plan for a budget $B$ is the longest beginning of this list that costs at most $B$.
+  \end{block}
+  \scriptsize Checked by running MLCC with an unlimited budget under both rules: identical list.
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 3 · Example: the first 57 upgrades of the list}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      The first \textbf{57 upgrades} are the same under every rule:
+      \begin{itemize}
+        \item 4.1\,km of streets
+        \item largest LTS~1 piece: \LccStart\ $\to$ 118\,km
+        \item +2.5 points of all trips
+      \end{itemize}
+      \vspace{0.3em}
+      Only the bill changes $\rightarrow$
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{tabular}{@{}lr@{}}
+        \toprule
+        rule & cost of these 57 \\
+        \midrule
+        old (by initial LTS) & \BudA\MEUR \\
+        new, 400\,\euro/m & \BudBfour\MEUR \\
+        new, 636\,\euro/m & \textbf{\BudBsix\MEUR} \\
+        new, 1\,180\,\euro/m & \BudBeleven\MEUR \\
+        \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{0.8em}
+  \small With the new rule the cost is simply km $\times\ \lambda$: 4.1\,km $\times$ 636\,\euro/m $\approx$ 2.6\MEUR.\\[3pt]
+  These 57 short links join LTS~1 islands together, which is why so few km give so much connectivity.
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 3 · The largest LTS~1 piece against budget}
   \begin{columns}[c]
     \begin{column}{0.58\textwidth}
       \includegraphics[width=\linewidth]{fig2_lcc1_vs_budget}
     \end{column}
     \begin{column}{0.40\textwidth}
       \small
-      MLCC re-run with an unlimited budget under A and under B: \textbf{the same \NUp\ upgrades in the same
-      order} (checked). MLCC follows shortest paths and stress levels; the price only decides where it stops.\\[6pt]
-      Largest LTS~1 component: \LccStart\ $\to$ \LccEnd\,km.\\[6pt]
+      \textbf{How to read:} each curve is the same plan; $x$ = money spent, $y$ = km of the largest
+      connected LTS~1 network. A higher $\lambda$ \textbf{stretches the curve to the right}.\\[6pt]
       \begin{tabular}{@{}lrr@{}}
         \toprule
-        & complete & LCC$_1$ at 10\MEUR \\
+        & complete & at 10\MEUR \\
         \midrule
-        A & \BDoneA\MEUR & \LccTenA\,km \\
-        B, 400 & \BDoneBfour\MEUR & \LccTenBfour\,km \\
-        B, 636 & \BDoneBsix\MEUR & \LccTenBsix\,km \\
-        B, 1\,180 & \BDoneBeleven\MEUR & \LccTenBeleven\,km \\
+        old & \BDoneA\MEUR & \LccTenA\,km \\
+        new, 400 & \BDoneBfour\MEUR & \LccTenBfour\,km \\
+        new, \textbf{636} & \textbf{\BDoneBsix\MEUR} & \textbf{\LccTenBsix\,km} \\
+        new, 1\,180 & \BDoneBeleven\MEUR & \LccTenBeleven\,km \\
+        \bottomrule
+      \end{tabular}\\[4pt]
+      From \LccStart\,km today to \LccEnd\,km when every street is LTS~1.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 4 · Can a smarter search beat MLCC? The test}
+  \small
+  \textbf{Why test again?} With the old rule, LTS~2 streets were cheap, which suited MLCC. With one price per metre,
+  a search that looks at \emph{many} plans might now find a better one.
+  \begin{block}{The genetic algorithm (GA, same as step 04)}
+    \begin{itemize}
+      \item A \textbf{plan} = a set of streets to upgrade whose cost is $\le$ budget (636\,\euro/m).
+      \item Score of a plan = commuting share our model predicts after the upgrades.
+      \item 30 plans per generation, 30 generations: good plans are mixed (crossover 0.85) and
+            randomly changed (mutation 0.02); the 2 best are always kept. 840 plans scored per run.
+    \end{itemize}
+  \end{block}
+  \textbf{Two starts}, each at 3 budgets (\GaBudLow, \GaBudMid\ and \GaBudHigh\MEUR):
+  \begin{itemize}
+    \item \textbf{GA started from MLCC}: the MLCC plan is in the first generation. Can the GA improve it?
+    \item \textbf{GA alone}: random plans only. Can it find MLCC's plan, or a better one, by itself?
+  \end{itemize}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 4 · Genetic algorithm vs MLCC, generation by generation}
+  \centering
+  \includegraphics[width=0.80\linewidth]{fig6_ga_vs_mlcc}\\[2pt]
+  \raggedright\small
+  \textbf{How to read:} one panel per budget; $x$ = GA generation, $y$ = share of all trips of the best plan
+  found so far.
+  \begin{itemize}
+    \item \textbf{Dashed blue} = MLCC: one plan, no generations, so a flat line.
+    \item \textbf{Green} = GA started from MLCC: hidden \emph{under} the blue line. In 30 generations it finds
+          nothing better.
+    \item \textbf{Orange} = GA alone: climbs slowly but ends 2--4 points below MLCC at every budget.
+  \end{itemize}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 4 · Genetic algorithm vs MLCC: the numbers}
+  \begin{columns}[c]
+    \begin{column}{0.50\textwidth}
+      \footnotesize
+      \renewcommand{\arraystretch}{1.15}
+      \begin{tabular}{@{}lrrr@{}}
+        \toprule
+        budget (M\euro) & \GaBudLow & \GaBudMid & \GaBudHigh \\
+        \midrule
+        \multicolumn{4}{@{}l}{\emph{share of all trips (\%)}} \\
+        MLCC & \textbf{\GaMlccLow} & \textbf{\GaMlccMid} & \textbf{\GaMlccHigh} \\
+        GA from MLCC & \GaSeededLow & \GaSeededMid & \GaSeededHigh \\
+        GA alone & \GaAloneLow & \GaAloneMid & \GaAloneHigh \\
+        \midrule
+        \multicolumn{4}{@{}l}{\emph{largest LTS~1 piece (km)}} \\
+        MLCC & \textbf{\GaLccMlccLow} & \textbf{\GaLccMlccMid} & \textbf{\GaLccMlccHigh} \\
+        GA alone & \GaLccAloneLow & \GaLccAloneMid & \GaLccAloneHigh \\
+        \midrule
+        \multicolumn{4}{@{}l}{\emph{streets upgraded}} \\
+        MLCC & 67 & 315 & 786 \\
+        GA alone & 144 & 354 & 698 \\
         \bottomrule
       \end{tabular}
     \end{column}
+    \begin{column}{0.46\textwidth}
+      \begin{block}{Why MLCC still wins}
+        \small
+        The GA alone spends the same money on \textbf{scattered} streets that do not join up: its largest
+        LTS~1 piece is about \textbf{half} of MLCC's.\\[3pt]
+        Our share model rewards \emph{connected} calm streets, so that money is largely wasted.\\[3pt]
+        Started from MLCC, the GA returns MLCC's plan unchanged.
+      \end{block}
+    \end{column}
   \end{columns}
 \end{frame}
 
 % =====================================================================================================
-\begin{frame}{The two share models: same start, same variable (all trips)}
-  \begin{columns}[t]
-    \begin{column}{0.48\textwidth}
-      \begin{block}{Ours, converted to all trips}
-        $p = 0.5\,\sigma(a + b\,I)$ \ (commuting, 11 cities)\\[2pt]
-        $P = \kappa_{Gre}\,(v\,p)^{\gamma}$ \ (EMC$^2$ conversion)\\[4pt]
-        \textbf{No $\alpha$}: the slope $b$ is the one fitted on the 11 cities.\\[2pt]
-        Network complete $\Rightarrow$ $P$ = \ShareA\,\% (ceiling $\approx$\CeilA\,\%).
-      \end{block}
-    \end{column}
-    \begin{column}{0.48\textwidth}
-      \begin{block}{FORBAC (first-order, km of lanes)}
-        $P(u) = P_0 + (P^\infty - P_0)(1 - e^{-k u})$, \ $P^\infty$ = 50\,\%\\[2pt]
-        $u$ = km of lanes per side, 400\,\euro/m\\[4pt]
-        $k_\alpha$ from Grenoble 2017--2022: $P$ \PSeventeen\ $\to$ \PTwentyTwo\,\%, +\DUObs\,km per side;
-        a part $\alpha$ of the growth is credited to the lanes:\\[2pt]
-        $\alpha$ = 0.17 / 0.21 / 0.25 $\to$ $k$ = \KSeventeen\ / \KTwentyOne\ / \KTwentyFive\,$\times10^{-3}$/km
-      \end{block}
-    \end{column}
-  \end{columns}
-  \vspace{0.5em}
-  Both start from \Emc{$P_0$ = \StartAll\,\%} of all trips (Grenoble, 2026 network).
+\begin{frame}{Step 5 · From a plan to a mode share: our model}
+  \begin{enumerate}
+    \item Compute the \textbf{connectivity index} $I$ of the network after the upgrades (0 to 1: how much
+          of the network lies in large connected low-stress pieces). Today $I$ = 0.64.
+    \item \textbf{Commuting share} (fitted on 11 French cities): $p = 0.5\,\sigma(a + b\,I)$,
+          \ $\sigma(z) = 1/(1+e^{-z})$.
+    \item \textbf{Convert to all trips} with the EMC$^2$ surveys: $P = \kappa_{Gre}\,(v\,p)^{\gamma}$.
+  \end{enumerate}
+  \vspace{0.3em}
+  \begin{block}{What changed since 27/11}
+    \textbf{No $\alpha$ in our model any more}: the slope $b$ is the one fitted on the 11 cities, used as it is.
+    We compare it directly, in all trips, with the three $\alpha$ values of FORBAC.
+  \end{block}
+  \small Start: \Emc{$P_0$ = \StartAll\,\%} of all trips (Grenoble, 2026 network).
+  Network complete: $P$ = \ShareA\,\% (ceiling $\approx$\CeilA\,\%).
 \end{frame}
 
 % =====================================================================================================
-\begin{frame}{All-trip share against budget: the first 40\MEUR}
+\begin{frame}{Step 5 · From a plan to a mode share: FORBAC}
+  \begin{enumerate}
+    \item Count $u$ = \textbf{km of new lanes per side} (no matter where they are).
+    \item Share of all trips: $P(u) = P_0 + (P^\infty - P_0)(1 - e^{-k u})$, \ $P^\infty$ = 50\,\%.
+    \item Cost: 400\,\euro\ per metre of lane per side.
+  \end{enumerate}
+  \begin{block}{Where $k$ comes from}
+    Grenoble 2017--2022: share \PSeventeen\ $\to$ \PTwentyTwo\,\% (+\DPObs\ points), +\DUObs\,km of lanes per side.
+    Only a part $\alpha$ of this growth is credited to the lanes:\\[3pt]
+    \centering
+    \begin{tabular}{@{}lccc@{}}
+      $\alpha$ & 0.17 & 0.21 & 0.25 \\
+      $k$ ($\times10^{-3}$ per km) & \KSeventeen & \KTwentyOne & \KTwentyFive \\
+    \end{tabular}
+  \end{block}
+  \begin{block}{Example: +2.5 points with $\alpha$ = 0.17}
+    $1 - e^{-k u} = 2.5 / (50 - \StartAll) \Rightarrow u \approx 52.5$\,km per side
+    $\Rightarrow 52.5\,\text{km} \times 400$\,\euro/m $\approx$ \Fo{\FoBudSeventeen\MEUR}
+  \end{block}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 5 · How the two models are compared}
+  \renewcommand{\arraystretch}{1.3}
+  \small
+  \begin{tabular}{@{}lL{0.36\textwidth}L{0.36\textwidth}@{}}
+    \toprule
+    & \Ours{ours (MLCC + connectivity)} & \Fo{FORBAC (km of lanes)} \\
+    \midrule
+    what is measured & connectivity $I$ of the calm network & km of lanes per side \\
+    what is bought & the MLCC list of streets & any lane, anywhere \\
+    price & $\lambda$ = 636\,\euro/m (400, 1\,180) & 400\,\euro/m per side \\
+    share & all trips, no $\alpha$ & all trips, $\alpha$ = 0.17 / 0.21 / 0.25 \\
+    start & \multicolumn{2}{l}{the same: \StartAll\,\% of all trips, Grenoble 2026} \\
+    ceiling & \ShareA\,\% (network complete) & 50\,\% (never reached) \\
+    \bottomrule
+  \end{tabular}\\[8pt]
+  For each budget $B$ we compute both shares. Three comparisons follow:
+  \begin{enumerate}
+    \item the first 40\MEUR\ (what a city can afford),
+    \item the budget needed for +2.5 points,
+    \item large budgets, where FORBAC ends up higher.
+  \end{enumerate}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 6 · Comparison 1: share against budget, the first 40\MEUR}
   \begin{columns}[c]
     \begin{column}{0.62\textwidth}
       \includegraphics[width=\linewidth]{fig4_share_vs_budget_zoom}
     \end{column}
     \begin{column}{0.36\textwidth}
       \small
-      All four blue curves are the \textbf{same plan}; a higher price per metre stretches it to the right.\\[6pt]
-      Ours rises fast first: connecting the LTS~1 islands is short and raises connectivity a lot.\\[6pt]
-      FORBAC grows at a constant rate per km of lane, wherever it is built.
+      \textbf{How to read:} \Ours{blue} = ours (one curve per price), \Fo{orange} = FORBAC (one per $\alpha$);
+      all start at \StartAll\,\%.\\[5pt]
+      All blue curves are the \textbf{same plan}; a higher $\lambda$ stretches it to the right.\\[5pt]
+      Ours rises fast first: joining LTS~1 islands is short and raises connectivity a lot.\\[5pt]
+      FORBAC rises at an almost constant rate per km, wherever the lanes are.
     \end{column}
   \end{columns}
 \end{frame}
 
 % =====================================================================================================
-\begin{frame}{Budget for +2.5 points of all trips}
+\begin{frame}{Step 6 · Comparison 2: budget for +2.5 points of all trips}
   \begin{columns}[c]
-    \begin{column}{0.60\textwidth}
+    \begin{column}{0.56\textwidth}
       \includegraphics[width=\linewidth]{fig5_budget_for_2p5}
     \end{column}
-    \begin{column}{0.38\textwidth}
+    \begin{column}{0.42\textwidth}
       \small
-      FORBAC needs \FoBudSeventeen\ / \FoBudTwentyOne\ / \FoBudTwentyFive\MEUR\ ($\alpha$ = 0.17 / 0.21 / 0.25).\\[6pt]
-      How many times cheaper ours is:\\[3pt]
+      \textbf{How computed:} the smallest budget at which the share reaches \StartAll\,+\,2.5\,\%.\\[4pt]
+      Ours: \BudBfour\ / \textbf{\BudBsix} / \BudBeleven\MEUR\ ($\lambda$ = 400 / 636 / 1\,180).\\
+      FORBAC: \FoBudSeventeen\ / \FoBudTwentyOne\ / \FoBudTwentyFive\MEUR\ ($\alpha$ = 0.17 / 0.21 / 0.25).\\[4pt]
+      Times cheaper (FORBAC budget / ours):\\[2pt]
+      \footnotesize
       \begin{tabular}{@{}lrrr@{}}
         \toprule
         $\alpha$ & 0.17 & 0.21 & 0.25 \\
         \midrule
-        A & \RatioASeventeen & \RatioATwentyOne & \RatioATwentyFive \\
-        B, 400 & \RatioBfourSeventeen & \RatioBfourTwentyOne & \RatioBfourTwentyFive \\
-        B, 636 & \textbf{\RatioBsixSeventeen} & \textbf{\RatioBsixTwentyOne} & \textbf{\RatioBsixTwentyFive} \\
-        B, 1\,180 & \RatioBelevenSeventeen & \RatioBelevenTwentyOne & \RatioBelevenTwentyFive \\
+        old & \RatioASeventeen & \RatioATwentyOne & \RatioATwentyFive \\
+        new, 400 & \RatioBfourSeventeen & \RatioBfourTwentyOne & \RatioBfourTwentyFive \\
+        new, 636 & \textbf{\RatioBsixSeventeen} & \textbf{\RatioBsixTwentyOne} & \textbf{\RatioBsixTwentyFive} \\
+        new, 1\,180 & \RatioBelevenSeventeen & \RatioBelevenTwentyOne & \RatioBelevenTwentyFive \\
         \bottomrule
       \end{tabular}
     \end{column}
@@ -225,45 +468,67 @@
 \end{frame}
 
 % =====================================================================================================
-\begin{frame}{Large budgets: FORBAC ends higher}
+\begin{frame}{Step 6 · Comparison 3: large budgets, FORBAC ends higher}
   \begin{columns}[c]
-    \begin{column}{0.58\textwidth}
+    \begin{column}{0.56\textwidth}
       \includegraphics[width=\linewidth]{fig3_share_vs_budget}
     \end{column}
-    \begin{column}{0.40\textwidth}
+    \begin{column}{0.42\textwidth}
       \small
-      Budget after which FORBAC stays above ours (M\euro):\\[3pt]
+      Budget after which FORBAC \textbf{stays} above ours (M\euro):\\[3pt]
+      \footnotesize
       \begin{tabular}{@{}lrrr@{}}
         \toprule
         $\alpha$ & 0.17 & 0.21 & 0.25 \\
         \midrule
-        A & \CrossASeventeen & \CrossATwentyOne & \CrossATwentyFive \\
-        B, 400 & \CrossBfourSeventeen & \CrossBfourTwentyOne & \CrossBfourTwentyFive \\
-        B, 636 & \CrossBsixSeventeen & \CrossBsixTwentyOne & \CrossBsixTwentyFive \\
-        B, 1\,180 & \CrossBelevenSeventeen & \CrossBelevenTwentyOne & \CrossBelevenTwentyFive \\
+        old & \CrossASeventeen & \CrossATwentyOne & \CrossATwentyFive \\
+        new, 400 & \CrossBfourSeventeen & \CrossBfourTwentyOne & \CrossBfourTwentyFive \\
+        new, 636 & \textbf{\CrossBsixSeventeen} & \textbf{\CrossBsixTwentyOne} & \textbf{\CrossBsixTwentyFive} \\
+        new, 1\,180 & \CrossBelevenSeventeen & \CrossBelevenTwentyOne & \CrossBelevenTwentyFive \\
         \bottomrule
       \end{tabular}\\[6pt]
-      Why: our network has an \textbf{end} (\ShareA\,\% once every street is LTS~1); FORBAC has none and
-      tends to 50\,\%. The highest share in all EMC$^2$ surveys is \EmcMax\,\%: above it both curves are
-      extrapolations.
+      \small
+      \textbf{Why:} our network has an \textbf{end}: once every street is LTS~1 the share stays at \ShareA\,\%.
+      FORBAC has no end: more km always add share, up to 50\,\%.\\[3pt]
+      \scriptsize The highest share in all EMC$^2$ surveys is \EmcMax\,\%: above it both curves are extrapolations.
     \end{column}
   \end{columns}
 \end{frame}
 
 % =====================================================================================================
+\begin{frame}{All comparisons in one table (new cost, 636\,\euro/m)}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}L{0.20\textwidth}L{0.37\textwidth}L{0.35\textwidth}@{}}
+    \toprule
+    \textbf{comparison} & \textbf{result} & \textbf{meaning} \\
+    \midrule
+    old vs new cost rule & same \NUp\ streets, same order; complete network \BDoneA\ $\to$ \BDoneBsix\MEUR & the plan does not depend on prices \\
+    MLCC vs GA from MLCC & identical plan at all 3 budgets & the GA cannot improve MLCC \\
+    MLCC vs GA alone & \GaMlccMid\ vs \GaAloneMid\,\% of all trips at \GaBudMid\MEUR & connected plans beat scattered ones \\
+    first 40\MEUR & ours above FORBAC until \CrossBsixTwentyFive--\CrossBsixSeventeen\MEUR & joining the network first pays off \\
+    +2.5 points & \Ours{\BudBsix\MEUR} vs \Fo{\FoBudTwentyFive--\FoBudSeventeen\MEUR} & ours \RatioBsixTwentyFive--\RatioBsixSeventeen\ times cheaper \\
+    large budgets & FORBAC above (ceiling 50\,\%; ours \ShareA\,\%) & beyond observed data (max \EmcMax\,\%) \\
+    \bottomrule
+  \end{tabular}
+\end{frame}
+
+% =====================================================================================================
 \begin{frame}{What this means}
+  \small
   \begin{block}{Interpretation}
     \begin{itemize}
       \item With one price per metre, MLCC \textbf{remains} the cheaper way to gain the first points
             (\RatioBsixTwentyFive--\RatioBsixSeventeen\ times at 636\,\euro/m, still \RatioBelevenTwentyFive--\RatioBelevenSeventeen\
             times at 1\,180\,\euro/m): its advantage comes from \textbf{prioritising connectivity}.
       \item Part of the earlier margin came from the cheap LTS~2 prices: \RatioATwentyFive--\RatioASeventeen\ times with
-            cost model A.
+            the old cost rule.
+      \item A general search (GA) does not find a better plan: MLCC's plan is good, not only cheap.
       \item The plan does not change, so the order of the works stays the same; only the
             budget of each step changes.
     \end{itemize}
   \end{block}
-  \vspace{0.4em}
+  \vspace{0.3em}
   \textbf{Next}
   \begin{itemize}
     \item Price the actual interventions (traffic calming, painted lane, separated track) and check that each
@@ -275,19 +540,20 @@
 
 % =====================================================================================================
 \appendix
-\begin{frame}{Backup · why the prices do not change the MLCC plan}
+\begin{frame}{Backup · GA results in commuting share}
   \small
-  \begin{enumerate}
-    \item \textbf{Connect the LTS~1 islands}: while there are two or more, upgrade the shortest \emph{physical}
-          path between the two longest pieces.
-    \item \textbf{Expand outward} for $\gamma$ = 2, 3, 4, 5: take the longest connected piece with LTS $\le\gamma$,
-          connect it by the shortest path, upgrade its streets by distance from the connection point.
-    \item \textbf{Stop} at the first street that does not fit in the budget.
-  \end{enumerate}
-  Steps 1--2 use lengths and stress levels only; the cost enters only step 3. Any cost model gives the
-  same sequence of streets; the plan for a budget $B$ is the longest beginning of this sequence that costs at most $B$.\\[6pt]
-  This holds for \emph{any} cost table, not only a uniform one. A cost-aware plan (e.g.\ the genetic algorithm, or
-  MLCC choosing the cheapest connecting path in \euro\ instead of metres) would be the next step.
+  \begin{tabular}{@{}lrrr@{}}
+    \toprule
+    commuting share (\%), 636\,\euro/m & \GaBudLow\MEUR & \GaBudMid\MEUR & \GaBudHigh\MEUR \\
+    \midrule
+    MLCC & 27.51 & 30.55 & 32.99 \\
+    GA started from MLCC & 27.51 & 30.55 & 32.99 \\
+    GA alone & 24.16 & 24.65 & 26.99 \\
+    \bottomrule
+  \end{tabular}\\[8pt]
+  The GA scores plans with the commuting model; the main slides show the same plans converted to all trips.
+  Every plan spends within 0.5\,\% of its budget.\\[4pt]
+  Notebook: \texttt{notebooks/04b\_ga\_vs\_mlcc\_uniform\_cost.ipynb} (6 runs in parallel, $\approx$45\,min).
 \end{frame}
 
 \end{document}

@@ -34,6 +34,7 @@ investments in **Grenoble** up to 2050.
 | 2b | [`02b_commute_vs_all_purposes`](notebooks/02b_commute_vs_all_purposes.ipynb) | How does the commuting bike share translate into the bike share of *all trips*? (EMC² surveys, 37 cities) | 5 s |
 | 3 | [`03_infrastructure_vs_bike_share`](notebooks/03_infrastructure_vs_bike_share.ipynb) | Do better networks go with more cycling? What does it predict for 2026? | 20 s |
 | 4 | [`04_mlcc_vs_genetic_algorithm`](notebooks/04_mlcc_vs_genetic_algorithm.ipynb) | With a given budget, which streets to upgrade? Greedy heuristic vs genetic algorithm | 13 min |
+| 4b | [`04b_ga_vs_mlcc_uniform_cost`](notebooks/04b_ga_vs_mlcc_uniform_cost.ipynb) | Same comparison with the cost by target LTS (636 €/m everywhere), 3 budgets; GA started from MLCC and GA alone | 10 s (≈ 45 min to recompute, 6 runs in parallel) |
 | 5 | [`05_mlcc_lookup_table`](notebooks/05_mlcc_lookup_table.ipynb) | For every budget from 0 to 39 M€: what network, what predicted share? | 40 s (5 min to rebuild) |
 | 6 | [`06_order_of_magnitude_vs_first_order_model`](notebooks/06_order_of_magnitude_vs_first_order_model.ipynb) | Is the predicted effect of the same order of magnitude as a classic "km of lanes" model? | 10 s (5 min first time) |
 | 6b | [`06b_lookup_tables_for_backcasting`](notebooks/06b_lookup_tables_for_backcasting.ipynb) | Beginner-friendly: calibrate the "km of lanes" model (k, ρ, α) step by step and save one budget → share table for every model, ready for a backcasting model | 10 s |

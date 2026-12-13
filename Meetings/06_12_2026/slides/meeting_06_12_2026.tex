@@ -1,0 +1,150 @@
+% =====================================================================================================
+%  Meeting 06/12/2026 -- FORBAC on the same footing as MLCC: same average unit cost, same ceiling.
+%  Figures: ../figures/*.pdf (python ../notebook/make_figures.py) and figures of the MT-ITS paper.
+%  Numbers: values.tex (written by the same script).  Compile: pdflatex meeting_06_12_2026.tex (twice)
+% =====================================================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\graphicspath{{../figures/}{../../../Papers/MT-ITS_2027/figures/}}
+\input{values.tex}
+
+\definecolor{ours}{HTML}{2A78D6}
+\definecolor{fo}{HTML}{EB6834}
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{soft}{HTML}{EEF4FC}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=ours}
+\setbeamercolor{block title}{bg=ours,fg=white}
+\setbeamercolor{block body}{bg=soft}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{\hfill\textcolor{ink2}{\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1em}\vspace{0.6em}}
+
+\newcommand{\MEUR}{\,M\euro}
+\newcommand{\Ours}[1]{\textcolor{ours}{\textbf{#1}}}
+\newcommand{\Fo}[1]{\textcolor{fo}{\textbf{#1}}}
+
+\title{MLCC vs FORBAC with the same unit cost and the same ceiling}
+\subtitle{Grenoble, all-trip bicycle share}
+\author{Meeting of 6 December 2026}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{What changed in the comparison}
+  FORBAC (lane-length model), same equation and same calibration as before:
+  \[
+    P_{\mathrm F}(u)=P_0+(P_{\infty}-P_0)\bigl(1-e^{-k\cdot u}\bigr),\qquad u(B)=\frac{B}{1000\cdot c_{\mathrm F}}
+  \]
+  \vspace{-0.6em}
+  \begin{center}
+  \small
+  \begin{tabular}{llll}
+    \toprule
+     & before & \textbf{now} & \\
+    \midrule
+    unit price $c_{\mathrm F}$ & 400\,\euro/m & \textbf{\CostF\,\euro/m} & average MLCC cost \\
+    ceiling $P_{\infty}$ & 50\,\% & \textbf{\PInf\,\%} & max. of MLCC lookup table \\
+    $k$ ($10^{-3}$\,km$^{-1}$) & \KOldSeventeen\,/\,\KOldTwentyOne\,/\,\KOldTwentyFive
+      & \KNewSeventeen\,/\,\KNewTwentyOne\,/\,\KNewTwentyFive & for $\alpha$ = 0.17\,/\,0.21\,/\,0.25 \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \vspace{-0.4em}
+  \begin{block}{Why}
+    Both models now spend the money at the same average price per metre and have the same maximum share, so they
+    differ only in \textbf{where} the money is spent. MLCC is unchanged; $k$ is re-calibrated on Grenoble 2017--2022
+    with the new ceiling (lower ceiling $\Rightarrow$ larger $k$).
+  \end{block}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Result 1 · All-trip share against budget}
+  \centering
+  \includegraphics[width=\linewidth]{fig1_forbac_before_now}\\[2pt]
+  \raggedright\small
+  Before, FORBAC overtook MLCC after \CrossOldTwentyFive--\CrossOldSeventeen\MEUR\ because it could rise to 50\,\%.
+  Now both stop at \PInf\,\%: MLCC reaches it with \BDone\MEUR\ (network complete), FORBAC only asymptotically,
+  and it \textbf{never overtakes} MLCC.
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Result 2 · Key numbers}
+  \begin{center}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+     & \Ours{MLCC} & \Fo{FORBAC} before & \Fo{FORBAC} now \\
+     & & (400\,\euro/m, 50\,\%) & (\CostF\,\euro/m, \PInf\,\%) \\
+    \midrule
+    share with 10\MEUR\ (\%) & \OursTen & \TenOldSeventeen--\TenOldTwentyFive & \TenNewSeventeen--\TenNewTwentyFive \\
+    share at \BDone\MEUR\ (\%) & \ShareComplete & \DoneOldSeventeen--\DoneOldTwentyFive & \DoneNewSeventeen--\DoneNewTwentyFive \\
+    share with 150\MEUR\ (\%) & \ShareComplete & \EndOldSeventeen--\EndOldTwentyFive & \EndNewSeventeen--\EndNewTwentyFive \\
+    +2.5 points (\MEUR) & \BudMLCC & \BudOldTwentyFive--\BudOldSeventeen & \BudNewTwentyFive--\BudNewSeventeen \\
+    FORBAC / MLCC for +2.5 points & -- & \RatioOldTwentyFive--\RatioOldSeventeen\,$\times$ & \RatioNewTwentyFive--\RatioNewSeventeen\,$\times$ \\
+    FORBAC overtakes MLCC after (\MEUR) & -- & \CrossOldTwentyFive--\CrossOldSeventeen & never \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \small Ranges: $\alpha$ = 0.17 to 0.25. The cheaper price (more km per euro) and the lower ceiling almost cancel at
+  small budgets (+0.5 point with 10\MEUR); at large budgets the ceiling dominates.
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Result 3 · Budget for +2.5 points of all-trip share}
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig2_budget_for_2p5_before_now}\\[4pt]
+  \raggedright\small
+  FORBAC needs less money than before (\BudNewTwentyFive--\BudNewSeventeen\MEUR\ instead of
+  \BudOldTwentyFive--\BudOldSeventeen), but still \RatioNewTwentyFive\ to \RatioNewSeventeen\ times more than MLCC
+  (\BudMLCC\MEUR).
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Unchanged · The MLCC plan and why we use MLCC}
+  \begin{columns}[c]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=0.92\linewidth]{fig8_grenoble_mlcc_half_budget}\\
+      \scriptsize A quarter of the budget that completes the network (13.3\MEUR)
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \includegraphics[width=0.92\linewidth]{fig9_ga_vs_mlcc}\\
+      \scriptsize Genetic algorithm vs MLCC, same costs: GA from random plans 1.5--3.3 points below; GA started
+      from MLCC never improves it.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Take-home}
+  \begin{enumerate}
+    \item With the \textbf{same average unit cost} (\CostF\,\euro/m) and the \textbf{same ceiling} (\PInf\,\%),
+          MLCC predicts a higher share than FORBAC at \textbf{every} budget, for all three $\alpha$.
+    \item +2.5 points: \Ours{\BudMLCC\MEUR} with MLCC, \Fo{\BudNewTwentyFive--\BudNewSeventeen\MEUR} with FORBAC
+          (\RatioNewTwentyFive--\RatioNewSeventeen\,$\times$ more).
+    \item The crossing at large budgets seen before came only from FORBAC's 50\,\% ceiling.
+    \item The gain of MLCC comes from \textbf{where} the streets are upgraded (connecting the calm network),
+          not from a cheaper price or a higher ceiling.
+  \end{enumerate}
+\end{frame}
+
+\end{document}

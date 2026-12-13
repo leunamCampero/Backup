@@ -1,0 +1,226 @@
+% =====================================================================================================
+%  Meeting 08/12/2026 -- FORBAC corrected: k transferred from Paris (feedback of the FORBAC author).
+%  Figures: ../figures/*.pdf (python ../notebook/make_figures.py) and figures of the MT-ITS paper.
+%  Numbers: values.tex (written by the same script).  Compile: pdflatex meeting_08_12_2026.tex (twice)
+% =====================================================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\graphicspath{{../figures/}{../../../Papers/MT-ITS_2027/figures/}}
+\input{values.tex}
+
+\definecolor{ours}{HTML}{2A78D6}
+\definecolor{fo}{HTML}{EB6834}
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{soft}{HTML}{EEF4FC}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=ours}
+\setbeamercolor{block title}{bg=ours,fg=white}
+\setbeamercolor{block body}{bg=soft}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{footline}{\hfill\textcolor{ink2}{\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1em}\vspace{0.6em}}
+
+\newcommand{\MEUR}{\,M\euro}
+\newcommand{\Ours}[1]{\textcolor{ours}{\textbf{#1}}}
+\newcommand{\Fo}[1]{\textcolor{fo}{\textbf{#1}}}
+
+\title{MLCC vs FORBAC: corrected FORBAC rate}
+\subtitle{Grenoble, all-trip bicycle share}
+\author{Meeting of 8 December 2026}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{What was wrong, and what changed}
+  FORBAC (lane-length model):
+  \[
+    P_{\mathrm F}(U)=P_0+(P_{\infty}-P_0)\bigl(1-e^{-k\cdot U}\bigr),\qquad U(B)=\frac{B}{1000\cdot c_{\mathrm F}}
+  \]
+  \vspace{-0.8em}
+  \begin{itemize}
+    \item $\alpha$ (0.17, 0.21, 0.25) is the part of the 2018--2023 rise of cycling \textbf{in Paris} that is due to
+          the network. Before, we applied it to Grenoble's own 2017--2022 history to fit $k$: this does not hold.
+    \item Now $k$ is \textbf{transferred from Paris} to Grenoble by comparing the two networks and their mode
+          shares at that time (values Alexandre also gave me).
+    \item Curves now \textbf{stop at \BDone\MEUR}: after that budget every street is already low-stress, so there is
+          nothing left to build.
+  \end{itemize}
+  \begin{block}{$k$ ($10^{-3}$ per km of lane) for $\alpha$ = 0.17\,/\,0.21\,/\,0.25}
+    before: \KOldSeventeen\,/\,\KOldTwentyOne\,/\,\KOldTwentyFive
+    \qquad$\Rightarrow$\qquad corrected: \textbf{\KNewSeventeen\,/\,\KNewTwentyOne\,/\,\KNewTwentyFive}
+    \ (about twice as large)
+  \end{block}
+  \small Unchanged: same start (\StartAll\,\%), same ceiling (\PInf\,\%), same average price (\CostF\,\euro/m). MLCC
+  is unchanged.
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{How FORBAC works, and where $\alpha$ enters}
+  \small
+  \textbf{1. Model} (Lanvin et al., 2025): if $u(t)$ km of lanes are added in year $t$,
+  \[
+    P(t)-P(t-1)=k\,u(t)\,\bigl(P_{\infty}-P(t-1)\bigr)
+    \ \Longrightarrow\
+    P_{\mathrm F}(U)=P_0+(P_{\infty}-P_0)\bigl(1-e^{-kU}\bigr)
+  \]
+  \vspace{-0.5em}
+  \centerline{with $U=\int u(t)\,\mathrm dt$ the cumulative added length.}
+  Each new km closes a fixed fraction $k$ of the gap to the ceiling. Only the \textbf{cumulative} added length $U$
+  matters, not how it is spread over the years (no constant annual rate needed).
+
+  \medskip
+  \textbf{2. Calibration on Paris, 2018--2023:} share 3\,\% $\to$ 11\,\% of trips while $\Delta U^{\mathrm{Par}}$ km
+  were added. Only a fraction $\alpha$ of the rise is due to the lanes (the rest: other factors):
+  \[
+    k^{\mathrm{Par}}=-\frac{1}{\Delta U^{\mathrm{Par}}}
+    \ln\Bigl(1-\alpha\,\frac{0.11-0.03}{0.50-0.03}\Bigr)
+  \]
+  with $\alpha$ = 0.17 / 0.21 / 0.25 (conservative / intermediate / optimistic).
+  \vspace{-0.2em}
+  \vspace{-0.4em}
+  \begin{block}{This is the only place where $\alpha$ enters}
+    $\alpha$ describes Paris over 2018--2023, so it cannot be used with Grenoble's own history (our former error).
+  \end{block}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Building $k$ $\cdot$ 1. Calibration on Paris, 2018 $\to$ 2023}
+  \small
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{fig3_paris_calibration}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      Paris data, the \textbf{only years used}:
+      \begin{itemize}
+        \item 2018: $P^{\mathrm{Par}}_{2018}=3\,\%$ of trips by bike
+        \item 2023: $P^{\mathrm{Par}}_{2023}=11\,\%$
+        \item lanes added: $\Delta U^{\mathrm{Par}}=\DUPar$\,km (386 $\to$ 516\,km)
+        \item Paris ceiling $P^{\mathrm{Par}}_{\infty}=50\,\%$
+      \end{itemize}
+      Only a part $\alpha$ of the 8-point rise is due to lanes:
+      $\alpha\times8$ = \LaneSeventeen\,/\,\LaneTwentyOne\,/\,\LaneTwentyFive\ points.
+    \end{column}
+  \end{columns}
+  \vspace{-0.3em}
+  \[
+    k^{\mathrm{Par}}(\alpha)=\frac{g(\alpha)}{\Delta U^{\mathrm{Par}}},\qquad
+    g(\alpha)=-\ln\Bigl(1-\alpha\,\underbrace{\frac{0.11-0.03}{0.50-0.03}}_{=\,8/47}\Bigr)
+  \]
+  \centerline{for $\alpha$ = 0.17\,/\,0.21\,/\,0.25:\quad $g$ = \GSeventeen\,/\,\GTwentyOne\,/\,\GTwentyFive
+  \quad$\Rightarrow$\quad $k^{\mathrm{Par}}$ = \KParSeventeen\,/\,\KParTwentyOne\,/\,\KParTwentyFive\
+  $\times10^{-3}$\,km$^{-1}$}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Building $k$ $\cdot$ 2. Transfer to Grenoble (our check)}
+  \small
+  \centering
+  \includegraphics[width=0.86\linewidth]{fig4_k_reconstruction}\\[-0.2em]
+  \raggedright
+  \begin{itemize}
+    \item Dividing $g(\alpha)$ by Alexandre's $k$ gives \textbf{the same} $D=\DM$\,m for the three $\alpha$ (right).
+          So his values are exactly the Paris calibration (step 1) times \textbf{one} factor:
+          \[
+            k^{\mathrm{Gre}}=\rho\cdot k^{\mathrm{Par}}(\alpha),\qquad
+            \rho=\frac{\Delta U^{\mathrm{Par}}}{D}=\frac{\DUPar\ \text{km}}{\DKm\ \text{km}}\approx\Rho .
+          \]
+  \end{itemize}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Building $k$ $\cdot$ 3. What is known and what is missing}
+  \small
+  \begin{center}
+  \begin{tabular}{lccc}
+    \toprule
+    $\alpha$ (conservative / intermediate / optimistic) & 0.17 & 0.21 & 0.25 \\
+    \midrule
+    part of the Paris rise due to lanes, $8\alpha$ (points) & \LaneSeventeen & \LaneTwentyOne & \LaneTwentyFive \\
+    $g(\alpha)=-\ln(1-8\alpha/47)$ & \GSeventeen & \GTwentyOne & \GTwentyFive \\
+    $k^{\mathrm{Par}}=g/\DUPar$\,km ($10^{-3}$\,km$^{-1}$) & \KParSeventeen & \KParTwentyOne & \KParTwentyFive \\
+    $k^{\mathrm{Gre}}$ from Alexandre ($10^{-3}$\,km$^{-1}$) & \KGreFullSeventeen & \KGreFullTwentyOne & \KGreFullTwentyFive \\
+    $D=g/k^{\mathrm{Gre}}$ (km) & \DKmSeventeen & \DKmTwentyOne & \DKmTwentyFive \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \begin{itemize}
+    \item \textbf{Confirmed:} Paris 2018 vs 2023 (3\,\% $\to$ 11\,\%) with a 50\,\% ceiling; $\alpha$ enters only there.
+          \textbf{No Grenoble years} are used.
+    \item \textbf{Assumed:} $\Delta U^{\mathrm{Par}}=\DUPar$\,km. Another value changes $\rho$ but not the Grenoble $k$.
+    \item \textbf{Missing (to ask Alexandre):} the formula of $\rho$, i.e.\ which Paris and Grenoble lane lengths
+          and mode shares give $\rho\approx\Rho$ (or $D=\DM$\,m). No simple ratio of the lengths and shares we have
+          gives it exactly.
+    \item \textbf{Also missing:} journal, volume and DOI of Lanvin et al.\ (2025).
+  \end{itemize}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Result 1 $\cdot$ All-trip share against budget}
+  \centering
+  \includegraphics[width=\linewidth]{fig1_forbac_before_corrected}\\[2pt]
+  \raggedright\small
+  With the corrected rate, FORBAC grows about twice as fast as before and comes close to the ceiling when the
+  network is complete. MLCC is still above it at every budget: it reaches \ShareComplete\,\% with \BDone\MEUR,
+  FORBAC \DoneNewSeventeen--\DoneNewTwentyFive\,\%.
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Result 2 $\cdot$ Key numbers}
+  \begin{center}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+     & \Ours{MLCC} & \Fo{FORBAC} before & \Fo{FORBAC} corrected \\
+    \midrule
+    share with 10\MEUR\ (\%) & \OursTen & \TenOldSeventeen--\TenOldTwentyFive & \TenNewSeventeen--\TenNewTwentyFive \\
+    share with 20\MEUR\ (\%) & \OursTwenty & -- & \TwentyNewSeventeen--\TwentyNewTwentyFive \\
+    share at \BDone\MEUR\ (complete) (\%) & \ShareComplete & \DoneOldSeventeen--\DoneOldTwentyFive & \DoneNewSeventeen--\DoneNewTwentyFive \\
+    +2.5 points (\MEUR) & \BudMLCC & \BudOldTwentyFive--\BudOldSeventeen & \BudNewTwentyFive--\BudNewSeventeen \\
+    FORBAC / MLCC for +2.5 points & -- & \RatioOldTwentyFive--\RatioOldSeventeen\,$\times$ & \RatioNewTwentyFive--\RatioNewSeventeen\,$\times$ \\
+    \bottomrule
+  \end{tabular}
+  \end{center}
+  \small Ranges: $\alpha$ = 0.17 to 0.25. The gap between the two models shrinks, but its direction does not change.
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Result 3 $\cdot$ Budget for +2.5 points of all-trip share}
+  \centering
+  \includegraphics[width=0.85\linewidth]{fig2_budget_for_2p5_before_corrected}\\[4pt]
+  \raggedright\small
+  FORBAC now needs \BudNewTwentyFive--\BudNewSeventeen\MEUR\ (before \BudOldTwentyFive--\BudOldSeventeen), still
+  \RatioNewTwentyFive\ to \RatioNewSeventeen\ times more than MLCC (\BudMLCC\MEUR).
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Take-home}
+  \begin{enumerate}
+    \item The FORBAC rate $k$ now comes from Paris, where $\alpha$ was measured, and is transferred to Grenoble.
+          FORBAC becomes more optimistic: about twice as fast as before.
+    \item MLCC still predicts a higher share at every budget up to the complete network (\BDone\MEUR).
+    \item +2.5 points: \Ours{\BudMLCC\MEUR} with MLCC, \Fo{\BudNewTwentyFive--\BudNewSeventeen\MEUR} with FORBAC
+          (\RatioNewTwentyFive--\RatioNewSeventeen\,$\times$ more).
+    \item The advantage of MLCC comes from \textbf{where} the streets are upgraded (connecting the calm network);
+          both models have the same price and the same ceiling.
+  \end{enumerate}
+\end{frame}
+
+\end{document}

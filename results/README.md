@@ -6,6 +6,7 @@ Every file here is written by one notebook; re-running the notebook overwrites i
 |---|---|---|
 | `lts_networks/<city>/<run>/` | 01 | `<city>_2017_2022_2026_SIMPLIFIED_metrics.csv` (full precision) and `.txt` (readable, used by step 3); `<year>/<city>_lts_<year>_SIMPLE.pkl` = simplified network (`networkx.Graph`, only Grenoble's are in git) |
 | `calibration/` | 03 | `city_infrastructure_mode_panel.csv` (input panel), `weight_model_LOYO_CV.csv` (cross-validation of every weight × model), `city_model_parameters.csv` (α, β per city), `historical_fitted_predictions.csv`, `predictions_2026_all_models.csv`, `calibration_summary.txt` |
+| `ga_vs_mlcc/uniform_cost/` | 04b | `summary.csv` (MLCC vs GA started from MLCC vs GA alone, 5 / 12.4 / 25 M€ at 636 €/m), `ga_history.csv` |
 | `ga_vs_mlcc/` | 04 | `comparison.csv` (baseline / MLCC / GA), `ga_history.csv`, `mlcc_selected_edges.csv`, `ga_selected_edges.csv`, `mlcc_upgrades.csv` (order of the MLCC upgrades) |
 | `mlcc_lookup/` | 05 | `grenoble_mlcc_lookup_1000.csv` (1000 budgets → network metrics), `grenoble_lookup_with_mode_share.csv` (+ predicted share), `budget_vs_*.csv`, `mlcc_response_magnitudes.csv` (gain per M€), `surrogate_*.csv` (smooth curves) |
 | `order_of_magnitude/` | 06 | `order_of_magnitude_summary.csv` (budget and km for +2.5 / +5 / +10 points, both models), `harmonised_alpha_comparison.csv`, `k_*.csv` (calibrations of the first-order model), `mlcc_upgrade_log.csv` |

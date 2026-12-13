@@ -1,8 +1,8 @@
 LTS model calibration / 11 cities (2017–2022). 2026 excluded from fitting and CV.
 Dependent variable: INSEE Deux-roues total (check bicycle-only interpretation).
-Maximum predicted share: 50% (assumed).
+Maximum predicted share: 50.0% (assumed; = 25 % of all trips in Grenoble).
 Index = w_length * normalized_network_length + (1-w_length) * weighted_lcc_normalized.
-Fractional logit: predicted_share = 0.5 * sigmoid(alpha_city + beta_city * index).
+Fractional logit: predicted_share = 0.5000 * sigmoid(alpha_city + beta_city * index).
 Selection: leave-one-calendar-year-out CV, RMSE in percentage points.
 
 Best model per structure:

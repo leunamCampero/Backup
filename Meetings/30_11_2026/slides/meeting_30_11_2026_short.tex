@@ -1,0 +1,271 @@
+% =====================================================================================================
+%  Meeting 30/11/2026 -- short, shareable version: method and main results.
+%  Our model: MLCC with the cost set by the current and goal LTS, converted to all trips, no alpha;
+%  compared with FORBAC for alpha = 0.17 / 0.21 / 0.25.
+%  Figures: ../figures/short_fig*.pdf (python ../notebook/make_short_figures.py) and the Grenoble map of the paper.
+%  Compile: pdflatex meeting_30_11_2026_short.tex (twice)
+% =====================================================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{default}
+\setbeamertemplate{navigation symbols}{}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage[short]{optidef}
+\usepackage{booktabs}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tikz}
+\graphicspath{{../figures/}{../../../Papers/MT-ITS_2027/figures/}}
+
+\definecolor{ours}{HTML}{2A78D6}
+\definecolor{fo}{HTML}{EB6834}
+\definecolor{ink}{HTML}{0B0B0B}
+\definecolor{ink2}{HTML}{52514E}
+\definecolor{soft}{HTML}{EEF4FC}
+\definecolor{lts1}{HTML}{008573}
+\definecolor{lts3}{HTML}{F17105}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{title}{fg=ink}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{structure}{fg=ours}
+\setbeamercolor{block title}{bg=ours,fg=white}
+\setbeamercolor{block body}{bg=soft}
+\setbeamerfont{frametitle}{series=\bfseries,size=\Large}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{theorems}[numbered]
+\setbeamertemplate{footline}{\hfill\textcolor{ink2}{\scriptsize\insertframenumber\,/\,\inserttotalframenumber}\hspace{1em}\vspace{0.6em}}
+\newtheorem{optproblem}{Problem}
+
+\newcommand{\MEUR}{\,M\euro}
+\newcommand{\LCC}{\Lambda}
+
+\title{Predicting bike mode share from the connectivity of low-stress streets}
+\subtitle{Method and main results -- Grenoble}
+\author{30 November 2026}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{The idea and the four steps}
+  People cycle more when calm streets \textbf{join up} into one large network, not when they are scattered.
+  \vspace{0.6em}
+  \begin{enumerate}
+    \item \textbf{Grade every street} by its level of traffic stress (LTS, 1 = calm \ldots\ 5 = busy road).
+    \item \textbf{Measure the connectivity}: the largest connected low-stress component.
+    \item \textbf{Relate it to the bike mode share}, fitted on 11 French cities (2017--2022).
+    \item \textbf{Solve an investment problem} for many budgets: which streets to make calm to get the highest
+          share. The result is a \textbf{lookup table} budget $\to$ bike share.
+  \end{enumerate}
+  \vspace{0.6em}
+  \begin{block}{Comparison}
+    The lookup table is compared with FORBAC, a model based on the \textbf{kilometres of bike lanes},
+    for its three values $\alpha$ = 0.17, 0.21, 0.25.
+  \end{block}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 1 · The street network and its level of traffic stress}
+  \begin{columns}[c]
+    \begin{column}{0.64\textwidth}
+      \begin{definition}[Street network]
+        \small A graph $G=(V,E)$: vertices = intersections, edges $e$ = street segments with length $\ell_e$, facility
+        type, speed limit $v_e$ and number of lanes $n_e$ (OpenStreetMap).
+      \end{definition}
+      \begin{definition}[Level of traffic stress]
+        \footnotesize
+        $s_e=\begin{cases}
+          1 & \text{separated from cars, or mixed traffic } v_e\le20,\ n_e\le2\\
+          2 & \text{painted lane } v_e\le50, \text{ or mixed } v_e\le30,\ n_e\le2\\
+          3 & \text{painted lane } v_e\le60, \text{ or mixed } v_e\le50,\ n_e\le3\\
+          4 & \text{any other street open to cycling}\\
+          5 & \text{car road without any cycling facility}
+        \end{cases}$\\[2pt]
+        \scriptsize ($v_e$ in km/h; 1 = calm for almost everybody, 4 = confident cyclists only)
+      \end{definition}
+    \end{column}
+    \begin{column}{0.34\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{fig1_grenoble_lts_2026}\\
+      \scriptsize Grenoble, 2026
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 2 · The largest connected component}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \begin{definition}[Largest connected component at stress $s$]
+        \small
+        Keep only the streets with $s_e\le s$: $G^{s}=(V^{s},E^{s})$, \ $E^{s}=\{e: s_e\le s\}$.\\[2pt]
+        Its vertices split into \textbf{connected components} $K_1,\ldots,K_m$ (groups of vertices joined by a path
+        of $G^{s}$). The largest one, $K_\ast$, has the most vertices. Its length is
+        \[
+          \LCC^{s}(G)=\sum_{e=(u,w)\in E^{s},\ u\in K_\ast}\ell_e .
+        \]
+      \end{definition}
+      \small $\LCC^{1}$ = how far one can ride using \textbf{only calm (LTS~1) streets}.
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.95, v/.style={circle, fill=ink2, inner sep=1.6pt}]
+        \node[v] (a) at (0,0) {}; \node[v] (b) at (1.2,0) {}; \node[v] (c) at (2.4,0) {};
+        \node[v] (d) at (2.4,1.2) {}; \node[v] (e) at (1.2,1.2) {};
+        \node[v] (f) at (3.6,0) {}; \node[v] (g) at (4.8,0) {}; \node[v] (h) at (4.8,1.2) {};
+        \foreach \x/\y in {a/b, b/c, c/d, d/e, e/b} \draw[lts1, line width=2.4pt] (\x) -- (\y);
+        \foreach \x/\y in {f/g, g/h} \draw[lts1, line width=2.4pt] (\x) -- (\y);
+        \draw[lts3, line width=2.4pt, dashed] (c) -- (f);
+        \node[font=\scriptsize, ink2] at (1.2,-0.45) {$K_\ast$ (5 vertices)};
+        \node[font=\scriptsize, ink2] at (4.4,-0.45) {$K_2$ (3 vertices)};
+        \node[font=\scriptsize, lts3] at (3.0,0.35) {LTS 3};
+      \end{tikzpicture}\\[6pt]
+      \small
+      \textcolor{lts1}{\textbf{green}} = LTS~1, \textcolor{lts3}{\textbf{dashed}} = LTS~3.\\[3pt]
+      Upgrading \textbf{one short street} (the dashed one) to LTS~1 joins the two pieces: $\LCC^{1}$ jumps.
+      This is what the plan looks for.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 2 · From the components to one index}
+  Each network is summarised by two numbers, divided by the reference length $\bar L$ of the city:
+  \[
+    N=\frac{L}{\bar L}\ \ \text{(how much network)},\qquad
+    C=\sum_{s=1}^{4} w_s\,\frac{\LCC^{s}}{\bar L}\ \ \text{(how connected at low stress)},
+  \]
+  with weights $w=(0.64,\ 0.24,\ 0.09,\ 0.03)$ that favour calm streets.
+  \vspace{0.5em}
+  \begin{block}{Infrastructure index}
+    \centering $I=\omega\,N+(1-\omega)\,C$, \qquad $\omega=0.40$ (chosen by cross-validation)
+  \end{block}
+  \vspace{0.3em}
+  \small $I$ goes from 0 to 1. It reaches 1 when every street is LTS~1 and connected.
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 3 · Bike mode share}
+  \begin{definition}[Bike mode shares]
+    \small
+    $p$ = share of \textbf{workers} who commute by two-wheeler (INSEE census).\\
+    $P$ = share of \textbf{all trips} made by bike (EMC$^2$ household travel surveys).
+  \end{definition}
+  \textbf{Model} (11 cities, 2017--2022): \quad
+  $p = 0.5\;\sigma(a_i + b\,I)$, \quad $\sigma(z)=\dfrac{1}{1+e^{-z}}$
+  \begin{itemize}
+    \item $a_i$: one per city (hills, climate, public transport); $b$: the effect of the network, the same for all.
+    \item Cross-validated error: 1.05 points.
+  \end{itemize}
+  \textbf{To all trips} (37 EMC$^2$ surveys): \quad $P=\kappa_i\,(v_i\,p)^{\gamma}$, \quad $\gamma\approx1$, \
+  i.e.\ $P\approx0.56\times$ the bike commuting share.
+  \begin{block}{No attribution factor}
+    Our prediction is \textbf{not} multiplied by any $\alpha$: the effect of the network is the slope $b$
+    measured across the 11 cities. Grenoble today: $P_0$ = \textbf{13.6\,\%} of all trips.
+  \end{block}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 4 · The investment problem}
+  \small
+  Candidates: streets with $s_e\ge2$. Decision $x_e=1$ if street $e$ is made calm (LTS~1).
+  The cost depends on the \textbf{current} and the \textbf{goal} LTS:
+  \[
+    c_e=\ell_e\,\lambda(s_e,1),\qquad \lambda(s,1)=200,\ 415,\ 590,\ 750\ \text{\euro/m for } s=2,3,4,5 .
+  \]
+  \vspace{-0.6em}
+  \begin{optproblem}[Budget-constrained cycling investment]
+    For a budget $B$:
+    \begin{maxi!}|s|
+      {x\in\{0,1\}^{E^{c}}}{P\bigl(G(x)\bigr)}{}{P^{\star}(B)=}
+      \addConstraint{\textstyle\sum_{e} c_e\,x_e}{\le B}{}
+    \end{maxi!}
+    where $G(x)$ is the network after the upgrades.
+  \end{optproblem}
+  $P$ grows with $I$, so the problem = make the low-stress network as large and connected as possible within $B$.
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Step 4 · How it is solved: MLCC and the lookup table}
+  The problem is too large to solve exactly (thousands of streets). \textbf{MLCC} (maximise the largest
+  connected component) builds a good plan step by step:
+  \begin{enumerate}
+    \item \textbf{connect} the LTS~1 pieces by the shortest paths;
+    \item \textbf{grow} the main LTS~1 network outward through the least stressful streets.
+  \end{enumerate}
+  This gives an ordered list of upgrades $e_{(1)}, e_{(2)},\ldots$ The plan for budget $B$ is the beginning of the
+  list that fits in $B$.
+  \vspace{0.4em}
+  \begin{block}{Lookup table}
+    \centering
+    $\mathcal{T}=\bigl\{\,(B_k,\ \LCC^{1}_k,\ I_k,\ P_k)\,\bigr\}_{k=1}^{K}$\\[2pt]
+    \small for each budget $B_k$: the calm network, the index and the predicted bike share.
+  \end{block}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{The other model: FORBAC (kilometres of bike lanes)}
+  \[
+    P(u) = P_0 + \bigl(P^{\infty}-P_0\bigr)\bigl(1-e^{-k u}\bigr),\qquad P^{\infty}=50\,\%,\qquad
+    u=\frac{B}{400\ \text{\euro/m}}
+  \]
+  \begin{itemize}
+    \item $u$ = km of new bike lanes (per side), \textbf{wherever} they are built.
+    \item $k$ is calibrated on Grenoble 2017--2022 (+12.7\,km of lanes, all-trip share 10.0 $\to$ 14.0\,\%).
+    \item Only a part $\alpha$ of this growth is credited to the lanes:
+          \textbf{$\alpha$ = 0.17, 0.21, 0.25}.
+  \end{itemize}
+  \vspace{0.4em}
+  \begin{block}{Same rules for both}
+    Same variable (share of all trips), same start ($P_0$ = 13.6\,\%), same budget $B$ on the $x$ axis.
+  \end{block}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Result 1 · The lookup table for Grenoble}
+  \centering
+  \includegraphics[width=\linewidth]{short_fig1_lookup_table}\\[4pt]
+  \raggedright\small
+  The calm network grows from 47 to 419\,km; every candidate street is calm after \textbf{53\MEUR}.
+  The first 10\MEUR\ already give 227\,km and \textbf{19.8\,\%} of trips by bike: about half of the total gain
+  for a fifth of the money.
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Result 2 · Our model vs FORBAC}
+  \begin{columns}[c]
+    \begin{column}{0.62\textwidth}
+      \includegraphics[width=\linewidth]{short_fig2_ours_vs_forbac}
+    \end{column}
+    \begin{column}{0.37\textwidth}
+      \small
+      \textbf{With 10\MEUR:} ours \textcolor{ours}{\textbf{19.8\,\%}}, FORBAC \textcolor{fo}{\textbf{14.8--15.3\,\%}}.\\[6pt]
+      \textbf{+2.5 points} cost \textcolor{ours}{\textbf{1.4\MEUR}} with ours,
+      \textcolor{fo}{\textbf{15--21\MEUR}} with FORBAC.\\[6pt]
+      \textbf{Large budgets:} FORBAC overtakes after 77--111\MEUR: our network is complete (25\,\%), FORBAC keeps
+      adding km up to 50\,\%.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\begin{frame}{Take-home}
+  \begin{enumerate}
+    \item The bike share is linked to how \textbf{connected} the calm streets are, measured by the largest connected
+          low-stress component, not only to how many km exist.
+    \item Choosing the streets that \textbf{join the calm network} gives a lookup table budget $\to$ share:
+          13.6\,\% today, 19.8\,\% with 10\MEUR, 25\,\% with the complete network (53\MEUR).
+    \item For the same money, ours predicts a higher share than FORBAC for all three $\alpha$ up to 77--111\MEUR,
+          with no attribution factor on our side.
+    \item Beyond that FORBAC is higher, because its share keeps growing with every km, up to 50\,\%.
+  \end{enumerate}
+\end{frame}
+
+\end{document}

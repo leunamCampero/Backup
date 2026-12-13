@@ -1,0 +1,640 @@
+% =====================================================================================================
+%  Step 6 - Order of magnitude: LTS/MLCC network model vs first-order "km of cycle lanes" model
+%  Slides explaining notebooks/06_order_of_magnitude_vs_first_order_model.ipynb
+%
+%  Compile with pdflatex (twice).  Figures: figures/*.pdf, redrawn from results/order_of_magnitude/
+%  by  make_figures.py  (run it again after re-running notebook 06 to refresh the plots).
+% =====================================================================================================
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme{Madrid}
+\usecolortheme{default}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{caption}[numbered]
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{eurosym}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\graphicspath{{figures/}}
+\newcommand{\Pb}{P_b}
+\newcommand{\Pinf}{P_b^{\infty}}
+\newcommand{\MEUR}{M\euro}
+\newcommand{\pp}{\,\text{pp}}
+\definecolor{lts}{RGB}{0,0,0}
+\definecolor{rhoA}{RGB}{214,39,40}
+\definecolor{rhoB}{RGB}{255,127,14}
+\definecolor{rhoC}{RGB}{44,160,44}
+
+\title[Step 6 · Order of magnitude]{Order of magnitude of the predicted bike-share gain}
+\subtitle{LTS / MLCC network model vs first-order ``km of cycle lanes'' model -- Grenoble}
+\author[Notebook 06]{Notebook \texttt{06\_order\_of\_magnitude\_vs\_first\_order\_model}}
+\date{}
+
+\begin{document}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}
+  \titlepage
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{The question}
+  \begin{block}{Is the gain predicted by our network model plausible?}
+    Steps 3--5 predict that Grenoble's bike share rises from \textbf{22.8\,\%} (2026 network) to
+    $\approx$\textbf{35\,\%} with $\approx 12$\,\MEUR\ spent with the MLCC plan.
+    \\[0.5em]
+    Is this of the \textbf{same order of magnitude} as a classic, much simpler model used in the
+    FORBAC project, in which the share grows with the \textbf{km of cycle lanes built}?
+  \end{block}
+  \vspace{0.5em}
+  \textbf{Strategy:} put both models on the \textbf{same axes}
+  \begin{itemize}
+    \item share vs \textbf{budget} (\MEUR), and
+    \item share vs \textbf{new km of piste + bande} (the variable of the simple model),
+  \end{itemize}
+  and compare the budget / km each model needs for $+2.5$, $+5$ and $+10$ percentage points (pp).
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{Outline (the 9 sections of the notebook)}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Methodology}
+      \begin{enumerate}
+        \item Observed bike share (INSEE)
+        \item French facility class of each LTS edge (piste, bande, \dots)
+        \item Calibration of $k$ (Grenoble, Paris)
+        \item Transfer of $k$ between cities: the \textbf{$\rho$ rule}
+        \item Replay of the MLCC lookup with an upgrade log
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Results}
+      \begin{enumerate}\setcounter{enumi}{5}
+        \item Same axes: share vs budget, share vs km
+        \item Equivalent $k$ of the MLCC curve
+        \item Order-of-magnitude table
+        \item Harmonised comparison (lane-driven part only)
+      \end{enumerate}
+      \vspace{0.6em}
+      \textbf{Inputs:} Grenoble LTS networks (step 1), INSEE shares (step 2), MLCC lookup (step 5).\\
+      \textbf{Outputs:} \texttt{results/order\_of\_magnitude/}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\section{The two models}
+% =====================================================================================================
+\begin{frame}{Model A -- our LTS / MLCC network model (steps 3--5)}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \textbf{Infrastructure index} of a network
+      \[ I = w_N\,N + (1-w_N)\,C, \qquad w_N = 0.40 \]
+      \textbf{Capped logit} for the two-wheeler share
+      \[ \Pb = P_{\max}\,\frac{1}{1+e^{-(a_c + b\,I)}} \]
+      Grenoble: $a_c=-3.407$, $b=5.015$, $P_{\max}=0.5$\\
+      $\Rightarrow$ 2026 network: $\Pb = 22.82\,\%$.
+      \vspace{0.4em}
+
+      \textbf{MLCC} chooses which streets to upgrade to LTS 1 for each budget (1000 budgets
+      from 0 to 38.6\,\MEUR, step 5).
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \small
+      \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.78\linewidth}@{}}
+        \toprule
+        Symbol & Meaning \\ \midrule
+        $N$ & km of LTS 1--4 / reference km \\
+        $C$ & weighted largest connected component (LTS$\le$1..4, weights .64/.24/.09/.03) \\
+        $a_c$ & city intercept \\
+        $b$ & common slope (11 cities) \\
+        $P_{\max}$ & ceiling of the share (50\,\%) \\ \bottomrule
+      \end{tabular}
+      \vspace{0.5em}
+
+      Upgrade cost to LTS 1 (\euro/m):\\
+      LTS 2: 200, LTS 3: 415, LTS 4: 590, LTS 5: 750.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{Model B -- the first-order ``km of lanes'' model (FORBAC)}
+  Discrete form (book / \texttt{bicycle\_model.tex}): each year the share moves towards its potential
+  \[ \Delta \Pb^{l}(t) = k\cdot u_b(t)\cdot\bigl(\Pinf - \Pb^{l}(t-1)\bigr) \]
+  Integrated form, used in the notebook (from a start share $\Pb(0)$ after $u$ new km):
+  \[ \boxed{\;\Pb(u) = \Pb(0) + \bigl(\Pinf - \Pb(0)\bigr)\bigl(1 - e^{-k\,u}\bigr)\;} \]
+  \footnotesize
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Symbol & Meaning & Value / unit \\ \midrule
+    $u_b$, $u$ & added length of \textbf{piste + bande} (separated tracks + painted lanes) & km (or m) \\
+    $k$ & efficiency of one km of lane -- \textbf{depends on the city size} & 1/km (or 1/m) \\
+    $\Pinf$ & cycling potential (saturation) & 0.14 / 0.35 / 0.50 \\
+    $\alpha$ & fraction of the observed growth due to the lanes (rest = other factors) & 0.17 / 0.21 / 0.25 \\
+    $c^d$ & cost of one metre of lane & 400\,\euro/m \\ \bottomrule
+  \end{tabular}
+  \vspace{0.3em}
+
+  $(\alpha,\Pinf)$ scenarios: Conservative (0.17, 0.14), Intermediate (0.21, 0.35), Optimistic (0.25, 0.50).
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{Why a comparison is not trivial}
+  \begin{columns}[c]
+    \begin{column}{0.55\textwidth}
+      \begin{itemize}
+        \item Model B counts only \textbf{piste + bande} km; model A works with \textbf{LTS} levels on
+              the whole street network.
+        \item Model A rewards \textbf{connectivity} ($C$): the same km gives more if it links
+              low-stress islands.
+        \item Model B's $k$ explains only a part $\alpha$ of the observed growth;
+              model A (fitted across 11 cities) attributes to the network everything correlated with it.
+      \end{itemize}
+      \vspace{0.3em}
+      $\Rightarrow$ we need a \textbf{common variable} (piste + bande km on the same OSM graph),
+      a \textbf{$k$ for Grenoble}, and a \textbf{harmonised} version (section 9).
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \centering
+      \begin{tikzpicture}[node distance=7mm, every node/.style={font=\scriptsize, align=center},
+                          box/.style={draw, rounded corners, fill=blue!8, minimum width=28mm, minimum height=7mm}]
+        \node[box] (osm) {OSM network 2017--2026\\(LTS + facility type)};
+        \node[box, below=of osm, xshift=-16mm, fill=gray!15] (a) {Model A\\logit + MLCC};
+        \node[box, below=of osm, xshift=16mm, fill=orange!15] (b) {Model B\\first order, $k$};
+        \node[box, below=16mm of osm, yshift=-10mm] (c) {same axes:\\share vs \MEUR, share vs km};
+        \draw[-Stealth] (osm) -- (a); \draw[-Stealth] (osm) -- (b);
+        \draw[-Stealth] (a) -- (c); \draw[-Stealth] (b) -- (c);
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\section{Methodology}
+% =====================================================================================================
+\begin{frame}{1. Observed bike share (INSEE, commuting, commune of Grenoble)}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\linewidth]{fig1_insee_share}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \small
+      \begin{itemize}
+        \item INSEE separates \emph{vélo} from motorbikes only from \textbf{2017}.
+        \item Before 2017: bike $\approx$ two-wheelers $-$ 0.75\,pp (mean motorbike share 2017--2019,
+              very stable). Open squares = estimates.
+        \item Grenoble had the \textbf{Paris 2023 share (11\,\%)} around \textbf{2010--2011}
+              (2011: 11.46\,\% bike).
+        \item 2017 $\to$ 2022: \textbf{16.38\,\% $\to$ 22.71\,\%} (+6.33\,pp).
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{2. French facility class of every LTS edge}
+  The LTS of each edge is \textbf{not changed}; its \texttt{facility\_type} (from OSM tags) is mapped to the
+  categories of French statistics.
+  \vspace{0.3em}
+
+  \begin{columns}[T]
+    \begin{column}{0.50\textwidth}
+      \scriptsize
+      \begin{tabular}{@{}l>{\raggedright\arraybackslash}p{3.3cm}c@{}}
+        \toprule
+        Class & OSM facility type & in $u_b$? \\ \midrule
+        piste & cycleway, separated lane, sidepath, segregated path & \textbf{yes} \\
+        bande & painted bike lane & \textbf{yes} \\
+        voie verte & shared-use path & no \\
+        zone apaisée & pedestrian zone, shared / bicycle street & no \\
+        partage/bus & bus lane, sharrow, shoulder & no \\
+        trafic mixte & mixed traffic (30 km/h, residential) & no \\
+        futur (LTS 5) & 2026 roads without facility & no \\ \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \scriptsize
+      \textbf{2026, km by class and LTS}\\[0.2em]
+      \begin{tabular}{@{}lrrrrrr@{}}
+        \toprule
+        & LTS1 & 2 & 3 & 4 & 5 & total \\ \midrule
+        piste & 67.2 & 0 & 0 & 0 & 0 & 67.2 \\
+        bande & 0 & 43.2 & 0.5 & 0 & 0 & 43.7 \\
+        voie verte & 0 & 15.5 & 0 & 0 & 0 & 15.5 \\
+        zone apaisée & 36.7 & 1.1 & 0 & 0 & 0 & 37.8 \\
+        partage/bus & 0 & 12.4 & 9.0 & 0.3 & 0 & 21.7 \\
+        trafic mixte & 85.7 & 125.1 & 20.1 & 1.4 & 0 & 232.3 \\
+        futur & 0 & 0 & 0 & 0 & 32.6 & 32.6 \\ \bottomrule
+      \end{tabular}
+    \end{column}
+  \end{columns}
+  \vspace{0.4em}
+  \small Bandes are LTS 2 (not 1) and most LTS 1 km are calm mixed-traffic streets
+  $\Rightarrow$ \textbf{piste + bande $\neq$ LTS 1 + 2}.
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{2. Network length by definition, 2017--2026}
+  \begin{columns}[c]
+    \begin{column}{0.58\textwidth}
+      \includegraphics[width=\linewidth]{fig2_network_length}
+    \end{column}
+    \begin{column}{0.40\textwidth}
+      \scriptsize
+      \begin{tabular}{@{}rrrr@{}}
+        \toprule
+        Year & piste+bande & LTS 1+2 & ratio \\ \midrule
+        2017 & 81.6 & 342.8 & 0.24 \\
+        2018 & 81.9 & 345.6 & 0.24 \\
+        2019 & 84.3 & 355.5 & 0.24 \\
+        2020 & 93.5 & 360.5 & 0.26 \\
+        2021 & 96.4 & 367.7 & 0.26 \\
+        2022 & 94.7 & 375.1 & 0.25 \\
+        2026 & 110.9 & 387.0 & 0.29 \\ \bottomrule
+      \end{tabular}
+      \vspace{0.5em}
+
+      \small Piste + bande is only \textbf{$\approx$ 1/4 of LTS 1 + 2}. The common variable of both models is
+      therefore the \textbf{piste + bande km}, measured on the \textbf{same OSM graph}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{3. Calibration of $k$ from an observed growth}
+  Over a period $0\to T$ the share goes from $P(0)$ to $P(T)$ while $\int u$ km are added. Two formulas:
+  \begin{align*}
+    \text{book (other factors explain } 1-\alpha\text{):}\quad
+      k &= \frac{-\ln\!\Bigl(\dfrac{\Pinf - P(T)}{\Pinf - (1-\alpha)P(T) - \alpha P(0)}\Bigr)}{\int u}\\[0.3em]
+    \text{\texttt{bicycle\_model.tex} (isolated effect):}\quad
+      k &= \frac{-\ln\!\Bigl(1 - \alpha\,\dfrac{P(T)-P(0)}{\Pinf - P(0)}\Bigr)}{\int u}
+  \end{align*}
+  Since $k$ depends on the size of the city, the \textbf{dimensionless} $\kappa = k\cdot L$
+  ($L$ = piste + bande km at the end of the period) is what can be compared between cities.
+  \vspace{0.3em}
+
+  \small
+  \begin{tabular}{@{}lll@{}}
+    Grenoble 2017$\to$2022: & 16.38\,\% $\to$ 22.71\,\% & 81.6 $\to$ 94.7 km (+13.1 km, +16\,\%) \\
+    Paris 2018$\to$2023: & 3\,\% $\to$ 11\,\% & 386 $\to$ 516 km (+130 km, +34\,\%)
+  \end{tabular}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{3. Calibrated $k$ (1/km) and $\kappa = kL$}
+  \centering\small
+  \begin{tabular}{@{}llrrrr@{}}
+    \toprule
+    & & \multicolumn{2}{c}{$k$ (1/km)} & \multicolumn{2}{c}{$\kappa = kL$} \\
+    \cmidrule(lr){3-4}\cmidrule(lr){5-6}
+    Scenario & Formula & Grenoble & Paris & Grenoble & Paris \\ \midrule
+    Conservative & isolated & -- & 0.00102 & -- & 0.524 \\
+                 & book     & -- & 0.00288 & -- & 1.484 \\
+    Intermediate & isolated & 0.00564 & 0.00041 & 0.534 & 0.214 \\
+                 & book     & 0.00782 & 0.00052 & 0.741 & 0.269 \\
+    Optimistic   & isolated & 0.00367 & 0.00033 & 0.348 & 0.173 \\
+                 & book     & 0.00429 & 0.00038 & 0.407 & 0.199 \\ \bottomrule
+  \end{tabular}
+  \vspace{0.6em}
+  \raggedright
+  \begin{itemize}
+    \item ``--'': the Conservative potential $\Pinf = 14\,\%$ is \textbf{below} Grenoble's observed
+          22.7\,\%, so the model cannot be calibrated there.
+    \item $k^{Grenoble} \approx 10\times k^{Paris}$ per km, but $\kappa$ differs only by a factor 2--3:
+          a km of lane matters more in a smaller network.
+  \end{itemize}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{4. Where the colleague's slide comes in: the $\rho$ rule}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \textbf{Slide ``Modèle vélo -- justification théorique''} (FORBAC):
+      \small
+      \[ \frac{\Delta \Pb^{France}}{\Delta \Pb^{Paris}} =
+         \frac{k^{France}\,u_b^{France}(t)\,\bigl(\Pinf - \Pb^{France}(t-1)\bigr)}
+              {k^{Paris}\,u_b^{Paris}(t)\,\bigl(\Pinf - \Pb^{Paris}(t-1)\bigr)} \]
+      If both grow from \textbf{0 to the same share} (e.g. 0 $\to$ 3\,\%):
+      $\Delta\Pb^{France} = \Delta\Pb^{Paris}$ and both brackets equal $\Pinf$, so
+      \[ 1 = \frac{k^{France}\,u_b^{France}}{k^{Paris}\,u_b^{Paris}}
+         \;\Longrightarrow\; \rho = \frac{u_b^{Paris}}{u_b^{France}} \]
+      Also valid for the integrated (continuous) form.
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Colleague's message}
+        \[ k^{France} = \rho\cdot k^{Paris} \]
+        ``To compute Grenoble's $k$, replace $k^{France}$ by $k^{Grenoble}$.''\\[0.3em]
+        ``$u_b$ is the length of the bicycle network = \textbf{pistes + bandes}.''
+      \end{block}
+      \small
+      $\Rightarrow$ in the notebook:
+      \[ k^{Gre} = \rho\,k^{Paris},\quad \rho = \frac{u_b^{Paris}}{u_b^{Gre}} \]
+      with both lengths taken when the two cities had the \textbf{same share}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{4. The colleague's values and checks}
+  \begin{columns}[T]
+    \begin{column}{0.5\textwidth}
+      \textbf{Values received} ($\Pinf = 0.5$ ``for consistency'')
+      \small
+      \begin{tabular}{@{}ll@{}}
+        \toprule
+        $k^{Paris}$ & $2.313\times10^{-7}$ 1/m \\
+        $k^{France}$ & $2.372\times10^{-9}$ 1/m \\
+        $L^{Paris}_{2023}$ & 515\,984.61 m piste + bande \\
+        $P^{Paris}_{b,2023}$ & 11\,\% (Institut Paris Region) \\ \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Checks computed in the notebook}
+      \small
+      \begin{itemize}
+        \item $k^{Paris}L^{Paris} = 0.119$
+        \item $\rho_{France} = k^{France}/k^{Paris} = 0.0103$ $\Rightarrow$ implied national
+              piste + bande $\approx$ \textbf{50\,306 km} (plausible)
+        \item $\alpha$ that reproduces $k^{Paris}$ from Paris 3\,\%$\to$11\,\% with +130 km
+              (isolated formula): \textbf{$\alpha = 0.174$} -- i.e.\ the Conservative $\alpha$
+        \item $\alpha_P$ for a growth from $P=0$ to 11\,\% with the whole network: 0.511
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{4. Three estimates of $k^{Grenoble}$ (all with $\Pinf = 0.5$)}
+  \small
+  \textcolor{rhoA}{\textbf{(a) strict $\rho$ rule at 11\,\%}}: Grenoble had 11\,\% in $\approx$ 2010.5; its piste + bande
+  length then ($\approx$ 58.4 km) is \textbf{extrapolated} from the OSM 2017--22 trend (+3.37 km/yr; OSM history starts in 2012).
+  \[ \rho = 515.98/58.4 = 8.84 \;\Rightarrow\; k^{Gre} = 2.04\times10^{-6}\ \text{1/m} \]
+  \textcolor{rhoB}{\textbf{(b) generalised $\rho$ (proposed)}}: the integrated model from $P=0$ gives
+  $k\,L(t) = f(P(t))$, $f(P) = -\ln(1-\alpha_P P/\Pinf)$. Dividing Grenoble by Paris:
+  \[ k^{Gre} = k^{Paris}\,\frac{L^{Paris}}{L^{Gre}(t)}\,\frac{f(P^{Gre}(t))}{f(P^{Paris})} \]
+  reduces to (a) when the shares are equal, but uses \textbf{every OSM year 2017--2022} without extrapolation:
+  mean $k^{Gre} = 2.44\times10^{-6}$ 1/m (range 2.25--2.79).
+  \vspace{0.2em}
+
+  \textcolor{rhoC}{\textbf{(c) direct}}: Grenoble's own 2017$\to$2022 growth, isolated formula, $\alpha=0.174$, +13\,121 m:
+  $k^{Gre} = 2.54\times10^{-6}$ 1/m.
+  \vspace{0.3em}
+
+  $\Rightarrow$ the three agree within 25\,\%: $k^{Gre}\approx 9$--$11\times k^{Paris}$, i.e.\
+  \textbf{0.0020--0.0025 per km}.
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{4. Generalised $\rho$ year by year}
+  \centering\small
+  \begin{tabular}{@{}rrrrrr@{}}
+    \toprule
+    Year & bike share (\%) & piste+bande (km) & $\rho = L^{Paris}/L^{Gre}$ & $f(P^{Gre})/f(P^{Paris})$ & $k^{Gre}$ ($10^{-6}$/m) \\ \midrule
+    2017 & 16.38 & 81.6 & 6.33 & 1.537 & 2.25 \\
+    2018 & 17.48 & 81.9 & 6.30 & 1.650 & 2.40 \\
+    2019 & 17.45 & 84.3 & 6.12 & 1.647 & 2.33 \\
+    2020 & 18.72 & 93.5 & 5.52 & 1.781 & 2.27 \\
+    2021 & 21.44 & 96.4 & 5.36 & 2.074 & 2.57 \\
+    2022 & 22.71 & 94.7 & 5.45 & 2.215 & 2.79 \\ \bottomrule
+  \end{tabular}
+  \vspace{0.6em}
+  \raggedright
+
+  \begin{itemize}
+    \item $\rho$ alone (lengths) would give $k^{Gre}\approx 6\times k^{Paris}$; the share factor corrects for
+          Grenoble having a \textbf{higher share} than 11\,\% in those years.
+    \item Stable across years $\Rightarrow$ the transfer is robust. (With voies vertes added to $u_b$:
+          $k^{Gre}$ 15\,\% lower.)
+  \end{itemize}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{5. Replay of the MLCC lookup with an upgrade log}
+  The \textbf{same} MLCC code, costs and 1000-budget grid as step 5 are run again, recording for every upgraded
+  edge its previous LTS and its facility class (checked: identical spending to the saved lookup, max error 0\,\euro).
+  \vspace{0.3em}
+
+  \begin{columns}[T]
+    \begin{column}{0.52\textwidth}
+      \scriptsize
+      \textbf{What MLCC upgrades} (0 $\to$ 38.6\,\MEUR, 3160 edges, 183.9 km)\\[0.2em]
+      \begin{tabular}{@{}lrrrrr@{}}
+        \toprule
+        before & from LTS 2 & 3 & 4 & km & \MEUR \\ \midrule
+        bande & 37.49 & 0.15 & 0 & 37.6 & 7.56 \\
+        voie verte & 10.05 & 0 & 0 & 10.1 & 2.01 \\
+        zone apaisée & 1.12 & 0 & 0 & 1.1 & 0.22 \\
+        partage/bus & 11.05 & 1.42 & 0.07 & 12.5 & 2.84 \\
+        trafic mixte & 116.36 & 5.56 & 0.64 & 122.6 & 25.96 \\ \bottomrule
+      \end{tabular}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \small
+      \begin{itemize}
+        \item \textbf{new piste-equivalent km}: upgraded edges that were \emph{not} piste/bande; after the upgrade to
+              LTS 1 they are new protected km in the first-order sense.
+        \item \textbf{convert km}: bande $\to$ piste; they cost money and raise the LTS but add
+              \textbf{no km} to $u_b$ -- invisible to model B.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\section{Results}
+% =====================================================================================================
+\begin{frame}{6. Same axes: share vs budget}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{fig3_share_vs_budget}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \begin{itemize}
+        \item Both start at the 2026 point $P_0 = 22.82\,\%$ (observed 2022: 22.71\,\%).
+        \item Model B: $u = \text{budget}/c^d$, $c^d = 400$\,\euro/m, $\Pinf=0.5$, the three $k^{Gre}$
+              (\textcolor{rhoA}{a}, \textcolor{rhoB}{b}, \textcolor{rhoC}{c}).
+        \item MLCC rises \textbf{much faster} at the start: it first \textbf{connects existing LTS 1 islands}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{6. Same axes: share vs new piste + bande km}
+  \begin{columns}[c]
+    \begin{column}{0.60\textwidth}
+      \includegraphics[width=\linewidth]{fig4_share_vs_km}
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \small
+      \begin{itemize}
+        \item $x$ = cumulative new piste-equivalent km (MLCC) or $u$ (model B).
+        \item Per km the gap remains large: MLCC places each km where it
+              \textbf{closes a gap} in the network.
+        \item MLCC spends $\approx$ 270--380\,\euro\ per new piste-equivalent metre (incl.\ conversions),
+              close to the 400\,\euro/m of model B: the gap is \textbf{not a cost artefact}.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{7. Equivalent $k$ of the LTS/MLCC curve}
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      Fit of $\Pb(u)$ (model B) to the MLCC curve:\\[0.3em]
+      \scriptsize
+      \begin{tabular}{@{}llrrr@{}}
+        \toprule
+        $\Pinf$ & $u$ & $k$ (1/km) & $\kappa=kL$ & RMSE (pp) \\ \midrule
+        0.50 & new km & 0.0087 & 0.96 & 2.54 \\
+        0.50 & budget/400 & 0.0127 & 1.41 & 2.09 \\
+        0.35 & new km & 0.0682 & 7.56 & 0.78 \\
+        0.35 & budget/400 & 0.0794 & 8.80 & 0.63 \\
+        0.398 (free) & new km & 0.0252 & 2.80 & 1.32 \\
+        0.398 (free) & budget/400 & 0.0343 & 3.81 & 0.95 \\ \bottomrule
+      \end{tabular}
+      \vspace{0.4em}
+
+      \small Local $k$: $k_{loc}(x) = -\dfrac{d}{dx}\ln\bigl(\Pinf - P(x)\bigr)$.\\
+      Equivalent $k$ of MLCC is \textbf{3.5--40$\times$} the colleague's $k^{Gre}$ (0.002--0.0025),
+      depending on $\Pinf$.
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \includegraphics[width=\linewidth]{fig5_local_k}
+      {\scriptsize Local $k \approx 0.05$/km for the first km ($\approx 20\times$ the first-order $k$:
+      connecting islands), 0.016 at 10 km, then $\approx 0.004$--0.005 after 40 km ($\approx 2\times$).}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{8. Order-of-magnitude table}
+  Budget and km needed for a gain of $+2.5$, $+5$, $+10$ pp from the 2026 share (22.82\,\%).\\
+  Model B: $u = -\ln\!\bigl(1-\Delta P/(\Pinf - P_0)\bigr)/k$, cost $= 400\,\text{\euro/m}\times u$.
+  \vspace{0.4em}
+
+  \centering\small
+  \begin{tabular}{@{}llrrr@{}}
+    \toprule
+    Model & & $+2.5$\pp & $+5$\pp & $+10$\pp \\ \midrule
+    \textbf{LTS / MLCC} & \MEUR & \textbf{0.18} & \textbf{2.93} & \textbf{9.15} \\
+                        & new km & 0.44 & 7.1 & 29.4 \\ \midrule
+    \textcolor{rhoA}{B, $\rho$ rule 11\,\%} & \MEUR & 18.9 & 39.8 & 89.8 \\
+                                           & km & 47.2 & 99.5 & 224.4 \\
+    \textcolor{rhoB}{B, generalised $\rho$} & \MEUR & 15.8 & 33.4 & 75.3 \\
+                                           & km & 39.6 & 83.5 & 188.3 \\
+    \textcolor{rhoC}{B, direct 2017--22} & \MEUR & 15.2 & 32.1 & 72.3 \\
+                                        & km & 38.0 & 80.1 & 180.8 \\ \bottomrule
+  \end{tabular}
+  \vspace{0.4em}
+  \raggedright
+
+  Initial slope: MLCC \textbf{1.49 pp/\MEUR} (first 5\,\MEUR) vs model B \textbf{0.14--0.17 pp/\MEUR}
+  $\Rightarrow$ for $+5$ pp the LTS model needs \textbf{11--14$\times$ less} money.
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{9. Harmonised comparison: only the lane-driven part}
+  Model B's $k$ explains only a fraction $\alpha$ (0.17--0.25) of the observed growth. The implied $\alpha$ of the
+  LTS logit on Grenoble's own history:
+  \[ \alpha_{LTS} = \frac{P^{LTS}(2022) - P^{LTS}(2017)}{P^{obs}(2022) - P^{obs}(2017)}
+                  = \frac{21.43 - 18.09}{22.71 - 16.38} = \frac{3.34}{6.33} = \mathbf{0.53} \]
+  The LTS model attributes \textbf{53\,\%} of the growth to the network, model B only 17--25\,\%.
+  Harmonised MLCC curve (lane part only, like model B's $k$):
+  \[ P = P_0 + \frac{\alpha}{\alpha_{LTS}}\,\bigl(P_{MLCC} - P_0\bigr),\qquad \alpha \in \{0.17,\,0.21,\,0.25\} \]
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{9. Harmonised comparison: result}
+  \begin{columns}[c]
+    \begin{column}{0.56\textwidth}
+      \includegraphics[width=\linewidth]{fig6_harmonised}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \scriptsize
+      \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Curve & pp/\MEUR & pp at \\
+              & (0--5\,\MEUR) & 10\,\MEUR \\ \midrule
+        MLCC, $\alpha=0.17$ & 0.49 & 3.42 \\
+        MLCC, $\alpha=0.21$ & 0.59 & 4.13 \\
+        MLCC, $\alpha=0.25$ & 0.71 & 4.92 \\
+        \textcolor{rhoA}{B, $\rho$ 11\,\%} & 0.14 & 1.35 \\
+        \textcolor{rhoB}{B, gen.\ $\rho$} & 0.16 & 1.61 \\
+        \textcolor{rhoC}{B, direct} & 0.17 & 1.67 \\ \bottomrule
+      \end{tabular}
+      \vspace{0.5em}
+
+      \small Once both credit the lanes with the same share of the growth, the gap shrinks from
+      $\approx$ 11--14$\times$ to \textbf{2--4$\times$} (gain at 10\,\MEUR): same order of magnitude.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% =====================================================================================================
+\section{Conclusions}
+% =====================================================================================================
+\begin{frame}{Conclusions}
+  \begin{enumerate}
+    \item \textbf{Raw comparison}: for $+5$ pp the LTS/MLCC model needs $\approx$ \textbf{3\,\MEUR}, the
+          first-order model \textbf{32--40\,\MEUR} (11--14$\times$).
+    \item Two reasons:
+      \begin{itemize}
+        \item \textbf{placement}: MLCC first connects low-stress islands; a km that closes a gap counts much more than
+              an average km (local $k$ $\approx 20\times$ higher at the start, $\approx 2\times$ after 40 km);
+        \item \textbf{attribution}: the LTS logit, fitted across 11 cities, credits the network with
+              $\alpha_{LTS}=0.53$ of the growth, model B with 0.17--0.25.
+      \end{itemize}
+    \item \textbf{Harmonised} (same $\alpha$): the gap shrinks to \textbf{2--4$\times$}, i.e.\ the same order of magnitude;
+          the remaining gap is the value of connectivity, which model B cannot see.
+    \item The colleague's $\rho$ rule transfers $k$ from Paris to Grenoble consistently:
+          three independent estimates agree within 25\,\% ($k^{Gre}\approx 10\,k^{Paris}$).
+  \end{enumerate}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{Caveats}
+  \begin{itemize}
+    \item Grenoble's piste + bande length around 2010 is \textbf{extrapolated} (OSM history starts in 2012);
+          estimate (a) changes if an official value is used (\texttt{GRENOBLE\_PB\_2010\_KM}).
+    \item $c^d = 400$ is read as \euro\ per \textbf{metre} of lane. If it is \euro/m$^2$, multiply by the width
+          ($\approx$ 2 m $\to$ 800\,\euro/m): model B's budgets double (\texttt{COST\_EUR\_PER\_M}).
+    \item $\Pinf = 0.5$ for model B (``for consistency''), the same as the 50\,\% ceiling of the logit.
+    \item The bike share before 2017 is an estimate (two-wheelers $-$ 0.75 pp).
+    \item Both models are \textbf{associations}, not causal estimates; 2026 and later values are extrapolations.
+  \end{itemize}
+\end{frame}
+
+% -----------------------------------------------------------------------------------------------------
+\begin{frame}{Files}
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    File (\texttt{results/order\_of\_magnitude/}) & Content \\ \midrule
+    \texttt{grenoble\_piste\_bande\_vs\_lts\_by\_year.csv} & km by definition, 2017--2026 (section 2) \\
+    \texttt{grenoble\_2026\_facility\_class\_by\_lts.csv} & 2026 class $\times$ LTS table \\
+    \texttt{k\_calibration\_grenoble\_paris.csv} & $k$ and $\kappa$ by scenario (section 3) \\
+    \texttt{k\_grenoble\_rho\_rule.csv} & the three $k^{Gre}$ (section 4) \\
+    \texttt{k\_grenoble\_generalised\_rho\_by\_year.csv} & generalised $\rho$ by year \\
+    \texttt{mlcc\_upgrade\_log.csv} & every edge upgraded by MLCC (section 5) \\
+    \texttt{mlcc\_curve\_with\_piste\_bande\_equivalent\_km.csv} & MLCC curve with km (section 6) \\
+    \texttt{equivalent\_k\_of\_mlcc\_curve.csv} & fitted $k$ of MLCC (section 7) \\
+    \texttt{order\_of\_magnitude\_summary.csv} & main table (section 8) \\
+    \texttt{harmonised\_alpha\_comparison.csv} & harmonised comparison (section 9) \\ \bottomrule
+  \end{tabular}
+  \vspace{0.5em}
+
+  Figures: \texttt{docs/slides\_order\_of\_magnitude/make\_figures.py} redraws them from these files.
+\end{frame}
+
+\end{document}
